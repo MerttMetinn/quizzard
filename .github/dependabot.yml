@@ -1,10 +1,20 @@
-# Bağımlılık güncellemelerini haftalık PR olarak açar — code review pratiği için iyi malzeme.
+# Bağımlılık güncellemelerini PR olarak açar — code review pratiği için iyi malzeme.
+#
+# Ana sürüm (major) geçişleri bilinçli kararlardır ve ayrı bir PR + ADR ile yapılır:
+#  - .NET: 10 LTS'te kalıyoruz (bkz. docs/adr/0001-dotnet-10-lts.md).
+#  - Node: yalnızca LTS sürümlerini (çift numaralı) kullanıyoruz; geçişi .nvmrc ile birlikte elle yaparız.
 version: 2
 updates:
   - package-ecosystem: nuget
     directory: /backend
     schedule:
       interval: weekly
+    ignore:
+      # ASP.NET Core / Extensions paketlerinin major sürümü .NET sürümüne bağlı (11.x => .NET 11).
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
     groups:
       dotnet:
         patterns: ["*"]
@@ -21,11 +31,25 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      # Tüm action güncellemeleri tek PR'da gelir.
+      github-actions:
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directories: ["/backend", "/frontend"]
     schedule:
       interval: monthly
+    ignore:
+      # mcr.microsoft.com/dotnet/sdk ve aspnet: 10.0 -> 11.0 gibi major geçişler.
+      - dependency-name: "dotnet/*"
+        update-types: ["version-update:semver-major"]
+      # node:24-alpine -> 25-alpine gibi major geçişler (LTS geçişi elle yapılır).
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      docker-images:
+        patterns: ["*"]
 
   # Kökteki docker-compose.yml içindeki imajlar (ör. postgres).
   - package-ecosystem: docker-compose
