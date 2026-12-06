@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- 1) Build: Node ile statik dosyaları üret ----------
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
