@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- 1) Build aşaması: SDK imajı (büyük, sadece derleme için) ----------
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # Önce yalnızca proje/paket dosyalarını kopyalayıp restore ediyoruz.
