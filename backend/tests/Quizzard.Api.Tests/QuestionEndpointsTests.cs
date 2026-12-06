@@ -1,25 +1,17 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using Quizzard.Api.Questions;
 
 namespace Quizzard.Api.Tests;
 
 /// <summary>
-/// Entegrasyon testleri: API gerçekten bellekte ayağa kalkar, HTTP üzerinden çağrılır.
-/// IClassFixture sayesinde factory tüm testler için bir kez oluşturulur.
+/// Entegrasyon testleri: API bellekte ayağa kalkar, gerçek bir PostgreSQL'e (Testcontainers) bağlanır
+/// ve HTTP üzerinden çağrılır.
 /// </summary>
-public sealed class QuestionEndpointsTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class QuestionEndpointsTests(QuizzardApiFactory factory)
 {
-    private readonly WebApplicationFactory<Program> _factory;
-    private readonly HttpClient _client;
-
-    public QuestionEndpointsTests(WebApplicationFactory<Program> factory)
-    {
-        _factory = factory;
-        _client = factory.CreateClient();
-    }
+    private readonly HttpClient _client = factory.CreateClient();
 
     // xUnit v3: test iptal edilirse (timeout, Ctrl+C) bekleyen HTTP çağrıları da hemen iptal olur.
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -33,7 +25,15 @@ public sealed class QuestionEndpointsTests : IClassFixture<WebApplicationFactory
     }
 
     [Fact]
-    public async Task GetRandom_ReturnsQuestionWithoutAnswer()
+    public async Task ReadyHealthCheck_WithDatabase_ReturnsOk()
+    {
+        var response = await _client.GetAsync("/health/ready", Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetRandom_ReturnsSeededQuestionWithoutAnswer()
     {
         var response = await _client.GetAsync("/api/questions/random", Ct);
 
@@ -43,14 +43,14 @@ public sealed class QuestionEndpointsTests : IClassFixture<WebApplicationFactory
 
         var question = await response.Content.ReadFromJsonAsync<QuestionResponse>(Ct);
         Assert.NotNull(question);
-        Assert.False(string.IsNullOrWhiteSpace(question.Text));
+        Assert.Contains(QuestionSeed.Questions, q => q.Id == question.Id);
         Assert.Equal(4, question.Choices.Count);
     }
 
     [Fact]
     public async Task Answer_WithCorrectChoice_ReturnsCorrectTrue()
     {
-        var question = GetAnyQuestionFromBank();
+        var question = await GetAnyQuestionAsync();
 
         var response = await _client.PostAsJsonAsync(
             $"/api/questions/{question.Id}/answer", new AnswerRequest(question.CorrectIndex), Ct);
@@ -65,7 +65,7 @@ public sealed class QuestionEndpointsTests : IClassFixture<WebApplicationFactory
     [Fact]
     public async Task Answer_WithWrongChoice_ReturnsCorrectFalse()
     {
-        var question = GetAnyQuestionFromBank();
+        var question = await GetAnyQuestionAsync();
         var wrongIndex = (question.CorrectIndex + 1) % question.Choices.Count;
 
         var response = await _client.PostAsJsonAsync(
@@ -82,7 +82,7 @@ public sealed class QuestionEndpointsTests : IClassFixture<WebApplicationFactory
     [InlineData(99)]
     public async Task Answer_WithOutOfRangeChoice_ReturnsBadRequest(int choiceIndex)
     {
-        var question = GetAnyQuestionFromBank();
+        var question = await GetAnyQuestionAsync();
 
         var response = await _client.PostAsJsonAsync(
             $"/api/questions/{question.Id}/answer", new AnswerRequest(choiceIndex), Ct);
@@ -99,6 +99,9 @@ public sealed class QuestionEndpointsTests : IClassFixture<WebApplicationFactory
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    private Question GetAnyQuestionFromBank() =>
-        _factory.Services.GetRequiredService<IQuestionBank>().GetRandom();
+    private async Task<Question> GetAnyQuestionAsync()
+    {
+        await using var scope = factory.CreateDbScope(out var db);
+        return await db.Questions.AsNoTracking().FirstAsync(Ct);
+    }
 }

@@ -2,7 +2,8 @@ namespace Quizzard.Api.Questions;
 
 public interface IQuestionBank
 {
-    Question GetRandom();
+    /// <summary>Rastgele bir soru; hiç soru yoksa <c>null</c>.</summary>
+    Task<Question?> GetRandomAsync(CancellationToken cancellationToken);
 
-    Question? Find(Guid id);
+    Task<Question?> FindAsync(Guid id, CancellationToken cancellationToken);
 }

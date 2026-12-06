@@ -1,23 +1,26 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Quizzard.Api.Data;
 using Quizzard.Api.Questions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
-builder.Services.AddSingleton<IQuestionBank, InMemoryQuestionBank>();
+builder.Services.AddQuizzardDatabase();
+builder.Services.AddScoped<IQuestionBank, EfQuestionBank>();
 
 // Health checks:
 //  - /health/live  -> süreç ayakta mı? (hiçbir bağımlılığı kontrol etmez)
-//  - /health/ready -> trafik almaya hazır mı? (veritabanı vb. kontrol edilir)
-var healthChecks = builder.Services.AddHealthChecks();
-var connectionString = builder.Configuration.GetConnectionString("Quizzard");
-if (!string.IsNullOrWhiteSpace(connectionString))
-{
-    healthChecks.AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);
-}
+//  - /health/ready -> trafik almaya hazır mı? (DbContext üzerinden veritabanına bağlanmayı dener)
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<QuizzardDbContext>("postgres", tags: ["ready"]);
 
 var app = builder.Build();
+
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await app.MigrateDatabaseAsync();
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -33,7 +36,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c
 
 app.MapQuestionEndpoints();
 
-app.Run();
+await app.RunAsync();
 
 // WebApplicationFactory<Program> ile entegrasyon testi yazabilmek için.
 public partial class Program;

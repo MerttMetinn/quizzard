@@ -27,7 +27,12 @@ docs/                    Yol haritası, ADR'ler (docs/adr/)
 # Backend
 cd backend && dotnet build && dotnet test
 dotnet format                       # CI'da --verify-no-changes ile kontrol edilir
-dotnet run --project src/Quizzard.Api   # http://localhost:5080
+dotnet run --project src/Quizzard.Api   # http://localhost:5080 (açılışta migration + seed uygular)
+
+# Veritabanı (EF Core) — testler Testcontainers kullanır, Docker açık olmalı
+dotnet tool restore                                  # dotnet-ef (dotnet-tools.json)
+dotnet ef migrations add <Ad> --project src/Quizzard.Api --output-dir Data/Migrations
+dotnet ef migrations remove --project src/Quizzard.Api   # son (uygulanmamış) migration'ı geri al
 
 # Frontend
 cd frontend && npm ci
@@ -47,6 +52,8 @@ docker compose up db                # sadece veritabanı (yerel geliştirme içi
   kullanıcı davranışı Testing Library ile test edilir (implementasyon detayları değil).
 - Bitirmeden önce ilgili tarafta build + test + lint çalıştır; kırmızıyla teslim etme.
 - Yeni NuGet paketi: sürümü `Directory.Packages.props`'a ekle, `.csproj`'a sürümsüz referans ver.
+- Entity/konfigürasyon değişikliği her zaman migration ile gelir; üretilen migration'ı PR'da gözden geçir
+  (CI `has-pending-model-changes` ile unutulanı yakalar). Uygulanmış bir migration'ı düzenleme, yenisini ekle.
 - Yeni npm paketi eklemeden önce gerekçesini PR açıklamasında belirt.
 - Mimari bir karar (auth yöntemi, Redis kullanımı vb.) verildiğinde `docs/adr/NNNN-baslik.md` olarak kısa bir ADR yaz.
 - **Öğretici ol:** Yeni bir kavram (ör. SignalR group, EF migration) ilk kez kullanıldığında PR açıklamasında

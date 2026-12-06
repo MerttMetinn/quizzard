@@ -11,7 +11,7 @@ Sonraki adımlar için [yol haritasına](docs/ROADMAP.md) bak.
 |----------|-------|
 | Backend  | .NET 10 (LTS), ASP.NET Core Minimal API, xUnit v3 (Microsoft.Testing.Platform) |
 | Frontend | React 19, Vite, TypeScript, Vitest, Testing Library, oxlint |
-| Veri     | PostgreSQL 18 (Faz 1'de EF Core ile) |
+| Veri     | PostgreSQL 19, EF Core 10 (Npgsql), Testcontainers |
 | Altyapı  | Docker Compose, nginx, GitHub Actions, Dependabot |
 
 ## Hızlı başlangıç
@@ -35,6 +35,8 @@ cd frontend && npm ci && npm run dev             # http://localhost:5173
 ```
 
 ## Testler
+
+Backend testleri gerçek bir PostgreSQL'e karşı koşar (Testcontainers): **Docker açık olmalı**.
 
 ```bash
 cd backend && dotnet test
