@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+Bu dosya Claude Code için proje rehberidir. Her oturumun başında okunur.
+
+## Proje
+
+**Quizzard** — gerçek zamanlı, çok oyunculu bilgi yarışması arenası. Proje sahibi bu projeyi
+**öğrenmek için** geliştiriyor: kod review'ı ve süreç yönetimi ondadır. Yol haritası: `docs/ROADMAP.md`.
+
+## Yapı
+
+```
+backend/                 .NET 10 (LTS) çözümü — Quizzard.slnx
+  src/Quizzard.Api/      Minimal API; özellik bazlı klasörler (Questions/, ileride Rooms/, Auth/ …)
+  tests/Quizzard.Api.Tests/  xUnit + WebApplicationFactory entegrasyon testleri
+  Directory.Build.props  Ortak derleme ayarları (uyarılar hata sayılır)
+  Directory.Packages.props  Merkezi paket sürümleri — sürümler SADECE burada
+frontend/                React 19 + Vite + TypeScript, Vitest, oxlint
+docker-compose.yml       db (Postgres) + api + web (nginx)
+.github/workflows/ci.yml Build, test, lint, compose smoke test
+docs/                    Yol haritası, ADR'ler (docs/adr/)
+```
+
+## Komutlar
+
+```bash
+# Backend
+cd backend && dotnet build && dotnet test
+dotnet format                       # CI'da --verify-no-changes ile kontrol edilir
+dotnet run --project src/Quizzard.Api   # http://localhost:5080
+
+# Frontend
+cd frontend && npm ci
+npm run dev        # http://localhost:5173 (/api -> localhost:5080 proxy)
+npm test           # vitest run
+npm run lint && npm run typecheck && npm run build
+
+# Tüm sistem
+docker compose up --build           # web: :8080, api: :5080, db: :5432
+docker compose up db                # sadece veritabanı (yerel geliştirme için)
+```
+
+## Çalışma kuralları
+
+- **Küçük, review edilebilir değişiklikler.** Bir PR = bir konu. Yol haritasındaki maddeleri gerekirse daha da böl.
+- Her özellik **testiyle birlikte** gelir. Backend'de endpoint davranışı entegrasyon testiyle, frontend'de
+  kullanıcı davranışı Testing Library ile test edilir (implementasyon detayları değil).
+- Bitirmeden önce ilgili tarafta build + test + lint çalıştır; kırmızıyla teslim etme.
+- Yeni NuGet paketi: sürümü `Directory.Packages.props`'a ekle, `.csproj`'a sürümsüz referans ver.
+- Yeni npm paketi eklemeden önce gerekçesini PR açıklamasında belirt.
+- Mimari bir karar (auth yöntemi, Redis kullanımı vb.) verildiğinde `docs/adr/NNNN-baslik.md` olarak kısa bir ADR yaz.
+- **Öğretici ol:** Yeni bir kavram (ör. SignalR group, EF migration) ilk kez kullanıldığında PR açıklamasında
+  2-3 cümleyle ne olduğunu ve neden seçildiğini açıkla. Kodda gereksiz yorum yok; "neden"i anlatan yorumlar serbest.
+- Commit mesajları Conventional Commits: `feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`, `ci:`.
+- `main`'e doğrudan commit yok; `feat/<kısa-ad>` dalı aç.
+
+## Kod stili
+
+- Kod, tanımlayıcılar, commit mesajları: **İngilizce**. Kullanıcıya görünen metinler ve dokümanlar: **Türkçe**.
+- C#: file-scoped namespace, `record` DTO'lar, `TypedResults`, nullable açık. Domain modeli (ör. `Question`)
+  istemciye asla doğrudan dönmez — her zaman ayrı response DTO.
+- Endpoint'ler özellik klasöründe `XxxEndpoints.MapXxxEndpoints()` extension metoduyla tanımlanır.
+- React: fonksiyon bileşenleri, named export (App hariç), API çağrıları `src/api/` altında.
+  Effect'ler yalnızca dış sistemle senkronizasyon için; state sıfırlama olay işleyicilerinde.
+
+## Sözleşme senkronu
+
+`frontend/src/api/*.ts` içindeki tipler backend DTO'larıyla elle senkron tutuluyor (Faz 5'te OpenAPI'den
+üretime geçilecek). Bir DTO'yu değiştirirsen karşılığını da güncelle.

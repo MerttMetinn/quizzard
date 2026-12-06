@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Aynı PR'a yeni commit gelirse eski çalışmayı iptal et.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (.NET)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: backend/global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Format kontrolü
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Test
+        # Microsoft.Testing.Platform modunda (bkz. global.json): TRX raporu + Cobertura kapsam raporu.
+        run: >
+          dotnet test --configuration Release --no-build
+          --results-directory TestResults
+          --report-trx
+          --coverage --coverage-output-format cobertura
+
+      - name: Test sonuçlarını yükle
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: backend-test-results
+          path: backend/TestResults
+
+  frontend:
+    name: Frontend (React)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Docker imajları + smoke test
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compose ile tüm sistemi ayağa kaldır
+        run: docker compose up --build --detach --wait --wait-timeout 180
+
+      - name: Smoke test
+        run: |
+          set -e
+          # API sağlıklı mı ve veritabanına bağlanabiliyor mu?
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:5080/health/ready && break
+            sleep 2
+          done
+          curl -fsS http://localhost:5080/health/ready
+          # Web (nginx) üzerinden API proxy çalışıyor mu?
+          curl -fsS http://localhost:8080/api/questions/random
+          curl -fsS http://localhost:8080/ | grep -q "<title>Quizzard</title>"
+
+      - name: Hata olursa logları göster
+        if: failure()
+        run: docker compose logs
+
+      - name: Temizlik
+        if: always()
+        run: docker compose down --volumes

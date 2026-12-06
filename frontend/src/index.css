@@ -1,0 +1,130 @@
+:root {
+  --bg: #120f24;
+  --surface: #1e1a3a;
+  --surface-2: #2a2550;
+  --text: #f1eeff;
+  --muted: #a69fd0;
+  --accent: #b18cff;
+  --correct: #35c48a;
+  --wrong: #ef5b6b;
+  --radius: 14px;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at top, #2b2160 0%, var(--bg) 60%);
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.7rem 1.2rem;
+  background: var(--accent);
+  color: #1a1235;
+  font-weight: 600;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 2.6rem;
+  letter-spacing: 0.02em;
+}
+
+.tagline,
+.muted {
+  color: var(--muted);
+}
+
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 35%);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.choices {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.choice {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 500;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.choice:not(:disabled):hover {
+  transform: translateX(4px);
+  background: #3a3370;
+}
+
+.choice--pending {
+  outline: 2px solid var(--accent);
+}
+
+.choice--correct {
+  background: var(--correct);
+  color: #062b1b;
+}
+
+.choice--wrong {
+  background: var(--wrong);
+  color: #2b0609;
+}
+
+.choice--dimmed {
+  opacity: 0.45;
+}
+
+.feedback,
+.error {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 1.2rem;
+}

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Quizzard.Api/Quizzard.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Quizzard.Api.Tests/Quizzard.Api.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,26 @@
+# .NET
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+.vs/
+
+# Node / Vite
+**/node_modules/
+**/dist/
+**/coverage/
+*.log
+
+# Editörler / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Ortam dosyaları (sır içerebilir)
+.env
+.env.*
+!.env.example
+
+# Claude Code yerel ayarları
+.claude/settings.local.json
