@@ -7,9 +7,10 @@ on:
     branches: [main]
 
 # Aynı PR'a yeni commit gelirse eski çalışmayı iptal et.
+# main'de iptal yok: oraya giren her commit'in sonucunu görmek istiyoruz.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -37,7 +38,14 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
+      - name: Migration kontrolü
+        # Model (entity/konfigürasyon) değişip migration eklenmeyi unutulduysa CI kırmızı olur.
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project src/Quizzard.Api --configuration Release --no-build
+
       - name: Test
+        # Testcontainers, runner'daki Docker ile geçici bir PostgreSQL açar.
         # Microsoft.Testing.Platform modunda (bkz. global.json): TRX raporu + Cobertura kapsam raporu.
         run: >
           dotnet test --configuration Release --no-build

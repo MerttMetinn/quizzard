@@ -14,18 +14,26 @@ public static class QuestionEndpoints
         return app;
     }
 
-    internal static Ok<QuestionResponse> GetRandom(IQuestionBank bank)
+    internal static async Task<Results<Ok<QuestionResponse>, NotFound>> GetRandom(
+        IQuestionBank bank,
+        CancellationToken cancellationToken)
     {
-        var q = bank.GetRandom();
+        var q = await bank.GetRandomAsync(cancellationToken);
+        if (q is null)
+        {
+            return TypedResults.NotFound();
+        }
+
         return TypedResults.Ok(new QuestionResponse(q.Id, q.Category, q.Text, q.Choices));
     }
 
-    internal static Results<Ok<AnswerResponse>, NotFound, ValidationProblem> Answer(
+    internal static async Task<Results<Ok<AnswerResponse>, NotFound, ValidationProblem>> Answer(
         Guid id,
         AnswerRequest request,
-        IQuestionBank bank)
+        IQuestionBank bank,
+        CancellationToken cancellationToken)
     {
-        var question = bank.Find(id);
+        var question = await bank.FindAsync(id, cancellationToken);
         if (question is null)
         {
             return TypedResults.NotFound();

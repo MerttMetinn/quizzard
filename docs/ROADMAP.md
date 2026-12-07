@@ -14,10 +14,10 @@ Takvim yok; her faz kendi içinde küçük PR'lara bölünür. Her fazın sonund
 
 ## Faz 1 — Kalıcı veri
 
-- [ ] EF Core + PostgreSQL, ilk migration
+- [x] EF Core + PostgreSQL, ilk migration (bkz. ADR 0002)
 - [ ] `QuestionPack` (soru paketi) modeli: bir paket = başlık, zorluk, sorular
-- [ ] Seed verisi; `InMemoryQuestionBank` yerine `EfQuestionBank`
-- [ ] Testcontainers ile gerçek Postgres'e karşı entegrasyon testleri
+- [x] Seed verisi; `InMemoryQuestionBank` yerine `EfQuestionBank`
+- [x] Testcontainers ile gerçek Postgres'e karşı entegrasyon testleri
 - [ ] Soru paketi CRUD endpoint'leri + doğrulama (FluentValidation veya .NET 10 yerleşik validation)
 
 **Öğrenilecekler:** EF Core modelleme, migration stratejisi, Testcontainers, validation, ProblemDetails.

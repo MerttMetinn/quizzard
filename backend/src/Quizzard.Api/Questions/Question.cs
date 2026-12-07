@@ -1,20 +1,19 @@
 namespace Quizzard.Api.Questions;
 
-/// <summary>Domain modeli: doğru cevabı da içerir, istemciye asla doğrudan gönderilmez.</summary>
-public sealed record Question(
-    Guid Id,
-    string Category,
-    string Text,
-    IReadOnlyList<string> Choices,
-    int CorrectIndex);
+/// <summary>
+/// Domain modeli ve veritabanı varlığı (entity). Doğru cevabı da içerdiği için istemciye asla
+/// doğrudan gönderilmez; bkz. <see cref="QuestionResponse"/>.
+/// </summary>
+public sealed class Question
+{
+    public Guid Id { get; init; }
 
-/// <summary>İstemciye giden soru: doğru cevap bilgisi yok.</summary>
-public sealed record QuestionResponse(
-    Guid Id,
-    string Category,
-    string Text,
-    IReadOnlyList<string> Choices);
+    public required string Category { get; init; }
 
-public sealed record AnswerRequest(int ChoiceIndex);
+    public required string Text { get; init; }
 
-public sealed record AnswerResponse(bool Correct, int CorrectIndex);
+    /// <summary>PostgreSQL'de tek bir <c>text[]</c> kolonu olarak saklanır.</summary>
+    public required List<string> Choices { get; init; }
+
+    public int CorrectIndex { get; init; }
+}
