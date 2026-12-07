@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, renderApp } from './test/render'
 
-describe('App (sayfa yapısı)', () => {
+describe('Sayfa yapısı', () => {
   const fetchMock = vi.fn<typeof fetch>()
 
   beforeEach(() => {
