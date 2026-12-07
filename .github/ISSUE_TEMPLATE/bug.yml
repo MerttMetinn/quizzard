@@ -1,0 +1,39 @@
+name: Hata
+description: Bir şey olması gerektiği gibi çalışmıyor.
+title: "fix: "
+labels: ["type: bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Ne oldu?
+      description: Gördüğün davranış. Hata mesajı, ekran görüntüsü veya log varsa ekle.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ne olmasını bekliyordun?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Tekrar üretme adımları
+      placeholder: |
+        1. Host olarak oda aç
+        2. İkinci bir sekmeden kodla katıl
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Nerede?
+      options:
+        - Yerel geliştirme (dotnet run / npm run dev)
+        - Yerel Docker (docker compose)
+        - Staging
+        - Production
+    validations:
+      required: true

@@ -4,8 +4,21 @@ Bu dosya Claude Code için proje rehberidir. Her oturumun başında okunur.
 
 ## Proje
 
-**Quizzard** — gerçek zamanlı, çok oyunculu bilgi yarışması arenası. Proje sahibi bu projeyi
-**öğrenmek için** geliştiriyor: kod review'ı ve süreç yönetimi ondadır. Yol haritası: `docs/ROADMAP.md`.
+**Quizzard** — arkadaş grupları için gerçek zamanlı, çok oyunculu bilgi yarışması (parti oyunu).
+Gerçek bir ürün gibi geliştiriliyor; proje sahibi aynı zamanda **öğrenmek** istiyor: kod review'ı ve
+süreç yönetimi ondadır.
+
+- Ürün (hedef kitle, ilkeler, MVP kapsamı): `docs/PRODUCT.md` — özellik kararlarında buna uy.
+- Yol haritası (kilometre taşları M1–M5): `docs/ROADMAP.md`
+- Mimari kararlar: `docs/adr/`
+
+## Süreç
+
+- Her iş bir GitHub **issue**'sudur ve bir **milestone**'a (M1–M5) bağlıdır. Issue'suz iş başlatma;
+  gerekirse önce issue aç (`gh issue create`, şablonlardan biriyle).
+- Dal adı issue'ya göre: `feat/<no>-<kısa-ad>`, `fix/<no>-<kısa-ad>` (ör. `feat/12-question-packs`).
+- PR açıklaması `Closes #<no>` ile başlar ve PR şablonunu doldurur (Ne / Neden / Yeni kavramlar / Test).
+- PR'ı `gh pr create` ile aç; merge'ü proje sahibi yapar (Squash and merge). Claude merge etmez.
 
 ## Yapı
 
@@ -59,7 +72,7 @@ docker compose up db                # sadece veritabanı (yerel geliştirme içi
 - **Öğretici ol:** Yeni bir kavram (ör. SignalR group, EF migration) ilk kez kullanıldığında PR açıklamasında
   2-3 cümleyle ne olduğunu ve neden seçildiğini açıkla. Kodda gereksiz yorum yok; "neden"i anlatan yorumlar serbest.
 - Commit mesajları Conventional Commits: `feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`, `ci:`.
-- `main`'e doğrudan commit yok; `feat/<kısa-ad>` dalı aç.
+- `main`'e doğrudan commit yok; her zaman issue'ya bağlı bir dal aç (bkz. Süreç).
 
 ## Kod stili
 
