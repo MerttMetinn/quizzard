@@ -43,8 +43,10 @@ public sealed class QuestionEndpointsTests(QuizzardApiFactory factory)
 
         var question = await response.Content.ReadFromJsonAsync<QuestionResponse>(Ct);
         Assert.NotNull(question);
-        Assert.Contains(QuestionSeed.Questions, q => q.Id == question.Id);
-        Assert.Equal(4, question.Choices.Count);
+        // Diğer testler paralel olarak kendi paketlerini ekleyebilir; soru seed'den gelmek zorunda değil,
+        // ama veritabanında gerçekten var olmalı.
+        await using var scope = factory.CreateDbScope(out var db);
+        Assert.True(await db.Questions.AnyAsync(q => q.Id == question.Id, Ct));
     }
 
     [Fact]

@@ -77,6 +77,10 @@ namespace Quizzard.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("pack_id");
 
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -89,8 +93,8 @@ namespace Quizzard.Api.Data.Migrations
                     b.HasIndex("Category")
                         .HasDatabaseName("ix_questions_category");
 
-                    b.HasIndex("PackId")
-                        .HasDatabaseName("ix_questions_pack_id");
+                    b.HasIndex("PackId", "Position")
+                        .HasDatabaseName("ix_questions_pack_id_position");
 
                     b.ToTable("questions", null, t =>
                         {

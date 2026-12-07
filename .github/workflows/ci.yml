@@ -3,8 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
+  # Hedef dal filtresi yok: başka bir PR'ın dalını hedefleyen (üst üste kurulmuş) PR'larda da CI çalışsın.
   pull_request:
-    branches: [main]
 
 # Aynı PR'a yeni commit gelirse eski çalışmayı iptal et.
 # main'de iptal yok: oraya giren her commit'in sonucunu görmek istiyoruz.

@@ -77,10 +77,11 @@ internal static class QuestionSeed
         CreatedAt = DateTimeOffset.UtcNow,
         Questions =
         [
-            .. Questions.Select(q => new Question
+            .. Questions.Select((q, index) => new Question
             {
                 Id = q.Id,
                 PackId = MixedPackId,
+                Position = index,
                 Category = q.Category,
                 Text = q.Text,
                 Choices = [.. q.Choices],

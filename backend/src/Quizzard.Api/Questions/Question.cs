@@ -11,6 +11,9 @@ public sealed class Question
     /// <summary>Sorunun ait olduğu paket (<see cref="Packs.QuestionPack"/>).</summary>
     public Guid PackId { get; init; }
 
+    /// <summary>Paket içindeki sırası (0'dan başlar). Editörde ve oyunda soru sırasını korur.</summary>
+    public int Position { get; init; }
+
     public required string Category { get; init; }
 
     public required string Text { get; init; }

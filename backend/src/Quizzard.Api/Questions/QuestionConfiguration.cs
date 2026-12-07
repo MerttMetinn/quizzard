@@ -29,5 +29,6 @@ internal sealed class QuestionConfiguration : IEntityTypeConfiguration<Question>
         builder.Property(q => q.Choices).IsRequired();
 
         builder.HasIndex(q => q.Category);
+        builder.HasIndex(q => new { q.PackId, q.Position });
     }
 }
