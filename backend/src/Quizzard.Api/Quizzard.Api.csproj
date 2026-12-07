@@ -10,6 +10,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Hazır paket içeriği derlemeye gömülür: dağıtımda ayrı dosya taşımaya gerek kalmaz. -->
+    <EmbeddedResource Include="Packs/StarterPacks.json" LogicalName="Quizzard.Api.StarterPacks.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
