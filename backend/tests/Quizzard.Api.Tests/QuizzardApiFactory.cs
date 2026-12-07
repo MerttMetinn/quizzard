@@ -18,6 +18,9 @@ public sealed class QuizzardApiFactory : WebApplicationFactory<Program>, IAsyncL
     // docker-compose.yml ile aynı imaj: testler üretimdekiyle aynı Postgres sürümüne karşı koşar.
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:19-alpine").Build();
 
+    /// <summary>Testcontainers'taki Postgres'in bağlantı dizesi (ana test veritabanı).</summary>
+    public string ConnectionString => _postgres.GetConnectionString();
+
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();

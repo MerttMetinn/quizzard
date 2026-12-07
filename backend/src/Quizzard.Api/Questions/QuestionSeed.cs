@@ -1,13 +1,21 @@
 using Microsoft.EntityFrameworkCore;
+using Quizzard.Api.Packs;
 
 namespace Quizzard.Api.Questions;
 
 /// <summary>
-/// Başlangıç soruları. Tablo boşsa eklenir; dolu bir veritabanına dokunmaz (idempotent).
-/// EF Core'un UseSeeding/UseAsyncSeeding kancalarından çağrılır.
+/// Başlangıç içeriği: "Karışık" paketi ve soruları. Hiç paket yoksa eklenir; dolu bir veritabanına
+/// dokunmaz (idempotent). EF Core'un UseSeeding/UseAsyncSeeding kancalarından çağrılır.
 /// </summary>
 internal static class QuestionSeed
 {
+    /// <summary>
+    /// Sabit kimlik: AddQuestionPacks migration'ı, paketlerden önce eklenmiş soruları bu pakete taşır.
+    /// </summary>
+    public static readonly Guid MixedPackId = Guid.Parse("8f1c2a4e-0000-4c1a-9d3e-000000000001");
+
+    public const string MixedPackTitle = "Karışık";
+
     public static IReadOnlyList<Question> Questions { get; } =
     [
         Create("8f1c2a4e-0001-4c1a-9d3e-000000000001", "Bilim",
@@ -38,43 +46,54 @@ internal static class QuestionSeed
 
     public static void Seed(DbContext context)
     {
-        var questions = context.Set<Question>();
-        if (questions.Any())
+        var packs = context.Set<QuestionPack>();
+        if (packs.Any())
         {
             return;
         }
 
-        questions.AddRange(CreateCopies());
+        packs.Add(CreateMixedPack());
         context.SaveChanges();
     }
 
     public static async Task SeedAsync(DbContext context, CancellationToken cancellationToken)
     {
-        var questions = context.Set<Question>();
-        if (await questions.AnyAsync(cancellationToken))
+        var packs = context.Set<QuestionPack>();
+        if (await packs.AnyAsync(cancellationToken))
         {
             return;
         }
 
-        questions.AddRange(CreateCopies());
+        packs.Add(CreateMixedPack());
         await context.SaveChangesAsync(cancellationToken);
     }
 
     // Her seed çağrısı yeni nesneler eklemeli: aynı nesne iki farklı DbContext'e eklenirse EF takip karışır.
-    private static IEnumerable<Question> CreateCopies() =>
-        Questions.Select(q => new Question
-        {
-            Id = q.Id,
-            Category = q.Category,
-            Text = q.Text,
-            Choices = [.. q.Choices],
-            CorrectIndex = q.CorrectIndex,
-        });
+    private static QuestionPack CreateMixedPack() => new()
+    {
+        Id = MixedPackId,
+        Title = MixedPackTitle,
+        Description = "Her konudan biraz: bilim, tarih, yazılım ve daha fazlası.",
+        CreatedAt = DateTimeOffset.UtcNow,
+        Questions =
+        [
+            .. Questions.Select(q => new Question
+            {
+                Id = q.Id,
+                PackId = MixedPackId,
+                Category = q.Category,
+                Text = q.Text,
+                Choices = [.. q.Choices],
+                CorrectIndex = q.CorrectIndex,
+            }),
+        ],
+    };
 
     private static Question Create(string id, string category, string text, List<string> choices, int correctIndex) =>
         new()
         {
             Id = Guid.Parse(id),
+            PackId = MixedPackId,
             Category = category,
             Text = text,
             Choices = choices,

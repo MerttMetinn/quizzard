@@ -23,6 +23,34 @@ namespace Quizzard.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Quizzard.Api.Packs.QuestionPack", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("pk_question_packs");
+
+                    b.ToTable("question_packs", (string)null);
+                });
+
             modelBuilder.Entity("Quizzard.Api.Questions.Question", b =>
                 {
                     b.Property<Guid>("Id")
@@ -45,6 +73,10 @@ namespace Quizzard.Api.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("correct_index");
 
+                    b.Property<Guid>("PackId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pack_id");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -57,10 +89,28 @@ namespace Quizzard.Api.Data.Migrations
                     b.HasIndex("Category")
                         .HasDatabaseName("ix_questions_category");
 
+                    b.HasIndex("PackId")
+                        .HasDatabaseName("ix_questions_pack_id");
+
                     b.ToTable("questions", null, t =>
                         {
                             t.HasCheckConstraint("ck_questions_correct_index_in_range", "correct_index >= 0 AND correct_index < cardinality(choices)");
                         });
+                });
+
+            modelBuilder.Entity("Quizzard.Api.Questions.Question", b =>
+                {
+                    b.HasOne("Quizzard.Api.Packs.QuestionPack", null)
+                        .WithMany("Questions")
+                        .HasForeignKey("PackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_questions_question_packs_pack_id");
+                });
+
+            modelBuilder.Entity("Quizzard.Api.Packs.QuestionPack", b =>
+                {
+                    b.Navigation("Questions");
                 });
 #pragma warning restore 612, 618
         }
