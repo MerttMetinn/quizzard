@@ -24,7 +24,7 @@ bittiğinde birisi daha önce yapamadığı bir şeyi yapabilir. Ürünün ne ol
 
 - [x] `QuestionPack` modeli: başlık, açıklama, sorular (+ migration, mevcut sorular "Karışık" paketine taşındı)
 - [x] Paket API'si: listele, getir, oluştur, güncelle, sil + doğrulama (ProblemDetails)
-- [ ] Hazır başlangıç paketleri (seed): genel kültür, yazılım, Türkiye, bilim
+- [x] Hazır başlangıç paketleri (seed): genel kültür, yazılım, Türkiye, bilim
 - [x] Frontend: React Router, TanStack Query; paket listesi ekranı
 - [ ] Frontend: paket editörü ekranı (oluştur, düzenle, sil)
 - [ ] Tek kişilik mod seçilen paketten soru sorar
