@@ -26,7 +26,7 @@ bittiğinde birisi daha önce yapamadığı bir şeyi yapabilir. Ürünün ne ol
 - [x] Paket API'si: listele, getir, oluştur, güncelle, sil + doğrulama (ProblemDetails)
 - [ ] Hazır başlangıç paketleri (seed): genel kültür, yazılım, Türkiye, bilim
 - [x] Frontend: React Router, TanStack Query; paket listesi ekranı
-- [ ] Frontend: paket editörü ekranı (oluştur, düzenle, sil)
+- [x] Frontend: paket editörü ekranı (oluştur, düzenle, sil)
 - [ ] Tek kişilik mod seçilen paketten soru sorar
 
 **Öğrenilecekler:** İlişkisel modelleme (1-N), REST tasarımı, doğrulama, sunucu durumu yönetimi (TanStack Query), formlar.

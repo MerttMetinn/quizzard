@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { fetchPacks, packKeys } from '../api/packs'
 import { PackCard } from '../components/PackCard'
 
@@ -11,9 +12,14 @@ export function PacksPage() {
 
   return (
     <section>
-      <header className="page-header">
-        <h1>Soru paketleri</h1>
-        <p className="muted">Bu akşam hangi temayla oynuyoruz?</p>
+      <header className="page-header page-header--split">
+        <div>
+          <h1>Soru paketleri</h1>
+          <p className="muted">Bu akşam hangi temayla oynuyoruz?</p>
+        </div>
+        <Link to="/packs/new" className="button-link">
+          + Yeni paket
+        </Link>
       </header>
 
       {isPending && (

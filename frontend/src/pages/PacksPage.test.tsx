@@ -41,6 +41,11 @@ describe('PacksPage', () => {
     expect(within(cards[0]).getByText('Her konudan biraz.')).toBeInTheDocument()
     expect(within(cards[0]).getByText('8 soru')).toBeInTheDocument()
     expect(within(cards[1]).getByText('12 soru')).toBeInTheDocument()
+    expect(within(cards[0]).getByRole('link', { name: 'Karışık paketini düzenle' })).toHaveAttribute(
+      'href',
+      '/packs/p-1/edit',
+    )
+    expect(screen.getByRole('link', { name: '+ Yeni paket' })).toHaveAttribute('href', '/packs/new')
     expect(fetchMock).toHaveBeenCalledWith('/api/packs', undefined)
   })
 
