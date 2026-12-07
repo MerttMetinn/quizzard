@@ -8,6 +8,9 @@ public sealed class Question
 {
     public Guid Id { get; init; }
 
+    /// <summary>Sorunun ait olduğu paket (<see cref="Packs.QuestionPack"/>).</summary>
+    public Guid PackId { get; init; }
+
     public required string Category { get; init; }
 
     public required string Text { get; init; }
