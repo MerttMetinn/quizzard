@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Quizzard.Api.Data;
 using Testcontainers.PostgreSql;
 
@@ -44,6 +46,26 @@ public sealed class QuizzardApiFactory : WebApplicationFactory<Program>, IAsyncL
         var scope = Services.CreateAsyncScope();
         db = scope.ServiceProvider.GetRequiredService<QuizzardDbContext>();
         return scope;
+    }
+
+    /// <summary>
+    /// Aynı Postgres konteynerinde, testin kendine ait boş bir veritabanı. Uygulamanın DbContext ayarlarının
+    /// aynısı, ama seed kancaları olmadan: migration ve seed'i test kendisi adım adım çalıştırır.
+    /// Test bitince <c>EnsureDeletedAsync</c> ile silinmeli.
+    /// </summary>
+    public QuizzardDbContext CreateIsolatedDbContext()
+    {
+        var connectionString = new NpgsqlConnectionStringBuilder(ConnectionString)
+        {
+            Database = $"isolated_test_{Guid.NewGuid():N}",
+        }.ConnectionString;
+
+        var options = new DbContextOptionsBuilder<QuizzardDbContext>()
+            .UseNpgsql(connectionString)
+            .UseSnakeCaseNamingConvention()
+            .Options;
+
+        return new QuizzardDbContext(options);
     }
 
     public override async ValueTask DisposeAsync()

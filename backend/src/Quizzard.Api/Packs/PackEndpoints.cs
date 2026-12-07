@@ -116,7 +116,7 @@ public static class PackEndpoints
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
-    private static IEnumerable<Question> ToQuestions(Guid packId, IReadOnlyList<SaveQuestionRequest> questions) =>
+    internal static IEnumerable<Question> ToQuestions(Guid packId, IReadOnlyList<SaveQuestionRequest> questions) =>
         questions.Select((q, index) => new Question
         {
             Id = Guid.CreateVersion7(),

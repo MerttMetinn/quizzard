@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Npgsql;
-using Quizzard.Api.Data;
 
 namespace Quizzard.Api.Tests;
 
@@ -19,7 +17,7 @@ public sealed class MigrationTests(QuizzardApiFactory factory)
     [Fact]
     public async Task AddQuestionPacks_MovesExistingQuestionsIntoMixedPack()
     {
-        await using var db = CreateIsolatedDbContext();
+        await using var db = factory.CreateIsolatedDbContext();
         try
         {
             // Paketlerden önceki şema: yalnızca ilk migration.
@@ -48,7 +46,7 @@ public sealed class MigrationTests(QuizzardApiFactory factory)
     [Fact]
     public async Task AddQuestionPacks_OnEmptyDatabase_CreatesNoPack()
     {
-        await using var db = CreateIsolatedDbContext();
+        await using var db = factory.CreateIsolatedDbContext();
         try
         {
             await db.Database.MigrateAsync(Ct);
@@ -59,21 +57,5 @@ public sealed class MigrationTests(QuizzardApiFactory factory)
         {
             await db.Database.EnsureDeletedAsync(Ct);
         }
-    }
-
-    // Uygulamanın DbContext ayarlarının aynısı, ama seed kancaları olmadan ve ayrı bir veritabanına.
-    private QuizzardDbContext CreateIsolatedDbContext()
-    {
-        var connectionString = new NpgsqlConnectionStringBuilder(factory.ConnectionString)
-        {
-            Database = $"migration_test_{Guid.NewGuid():N}",
-        }.ConnectionString;
-
-        var options = new DbContextOptionsBuilder<QuizzardDbContext>()
-            .UseNpgsql(connectionString)
-            .UseSnakeCaseNamingConvention()
-            .Options;
-
-        return new QuizzardDbContext(options);
     }
 }

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Quizzard.Api.Packs;
 using Quizzard.Api.Questions;
 
 namespace Quizzard.Api.Data;
@@ -22,8 +23,17 @@ public static class DatabaseExtensions
                 .UseNpgsql(connectionString)
                 .UseSnakeCaseNamingConvention()
                 // Migrate() sonrası EF Core bu metotları çağırır; seed verisi burada eklenir.
-                .UseSeeding((context, _) => QuestionSeed.Seed(context))
-                .UseAsyncSeeding((context, _, ct) => QuestionSeed.SeedAsync(context, ct));
+                // Sıra önemli: "Karışık" paketi yalnızca veritabanı tamamen boşken eklenir.
+                .UseSeeding((context, _) =>
+                {
+                    QuestionSeed.Seed(context);
+                    StarterPackSeed.Seed(context);
+                })
+                .UseAsyncSeeding(async (context, _, ct) =>
+                {
+                    await QuestionSeed.SeedAsync(context, ct);
+                    await StarterPackSeed.SeedAsync(context, ct);
+                });
         });
 
         return services;
