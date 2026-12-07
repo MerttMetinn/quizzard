@@ -1,0 +1,74 @@
+[
+  {
+    "id": "8f1c2a4e-0000-4c1a-9d3e-000000000002",
+    "title": "Genel Kültür",
+    "description": "Her masada bir bilen çıkar: haritadan sanata, spordan mutfağa.",
+    "questions": [
+      { "category": "Uzay", "text": "Hangi gezegen \"Kızıl Gezegen\" olarak bilinir?", "choices": ["Venüs", "Mars", "Jüpiter", "Merkür"], "correctIndex": 1 },
+      { "category": "Sanat", "text": "Mona Lisa tablosunu kim yaptı?", "choices": ["Michelangelo", "Rafael", "Leonardo da Vinci", "Van Gogh"], "correctIndex": 2 },
+      { "category": "Spor", "text": "Bir futbol takımı sahaya kaç oyuncuyla çıkar?", "choices": ["9", "10", "11", "12"], "correctIndex": 2 },
+      { "category": "Doğa", "text": "Zürafanın dili hangi renktir?", "choices": ["Pembe", "Koyu mor", "Kırmızı", "Sarı"], "correctIndex": 1 },
+      { "category": "Oyun", "text": "Bir satranç tahtasında kaç kare vardır?", "choices": ["32", "48", "64", "81"], "correctIndex": 2 },
+      { "category": "Edebiyat", "text": "\"Romeo ve Juliet\"i kim yazdı?", "choices": ["William Shakespeare", "Charles Dickens", "Goethe", "Tolstoy"], "correctIndex": 0 },
+      { "category": "Coğrafya", "text": "Japonya'nın başkenti neresidir?", "choices": ["Kyoto", "Osaka", "Tokyo", "Hiroşima"], "correctIndex": 2 },
+      { "category": "Mutfak", "text": "Pizza hangi ülkenin mutfağından dünyaya yayıldı?", "choices": ["Yunanistan", "İtalya", "Fransa", "İspanya"], "correctIndex": 1 },
+      { "category": "Coğrafya", "text": "Dünyanın en büyük okyanusu hangisidir?", "choices": ["Atlas Okyanusu", "Hint Okyanusu", "Büyük Okyanus (Pasifik)", "Arktik Okyanusu"], "correctIndex": 2 },
+      { "category": "Spor", "text": "Olimpiyat bayrağında kaç halka vardır?", "choices": ["4", "5", "6", "7"], "correctIndex": 1 },
+      { "category": "Doğa", "text": "Gökkuşağında kaç ana renk sayılır?", "choices": ["5", "6", "7", "8"], "correctIndex": 2 }
+    ]
+  },
+  {
+    "id": "8f1c2a4e-0000-4c1a-9d3e-000000000003",
+    "title": "Yazılım & İnternet",
+    "description": "Ctrl+C, Ctrl+V ustaları için: internetin ve kodun tuhaf tarihi.",
+    "questions": [
+      { "category": "İnternet", "text": "\"WWW\" kısaltmasının açılımı nedir?", "choices": ["World Wide Web", "Wide World Web", "Web World Wide", "World Web Window"], "correctIndex": 0 },
+      { "category": "İnternet", "text": "İlk web sitesi hangi kurumda yayına girdi?", "choices": ["NASA", "MIT", "CERN", "Google"], "correctIndex": 2 },
+      { "category": "Yazılım", "text": "Python programlama dili adını nereden alır?", "choices": ["Bir yılan türünden", "Monty Python komedi grubundan", "Yunan mitolojisinden", "Bir matematikçiden"], "correctIndex": 1 },
+      { "category": "Bilgisayar", "text": "Çoğu programda Ctrl+Z ne yapar?", "choices": ["Kaydeder", "Geri alır", "Yapıştırır", "Keser"], "correctIndex": 1 },
+      { "category": "Bilgisayar", "text": "Bir bayt kaç bitten oluşur?", "choices": ["4", "8", "16", "32"], "correctIndex": 1 },
+      { "category": "Tarih", "text": "\"Bug\" teriminin ünlü hikâyesinde 1947'de bir bilgisayarın içinden ne çıktı?", "choices": ["Fare", "Güve", "Hamamböceği", "Örümcek"], "correctIndex": 1 },
+      { "category": "Teknoloji", "text": "Android işletim sistemini hangi şirket geliştirir?", "choices": ["Apple", "Microsoft", "Google", "Samsung"], "correctIndex": 2 },
+      { "category": "İnternet", "text": "\"404\" hatası ne anlama gelir?", "choices": ["Sunucu çöktü", "Sayfa bulunamadı", "Yetkisiz erişim", "Zaman aşımı"], "correctIndex": 1 },
+      { "category": "Yazılım", "text": "Java ile JavaScript arasındaki ilişki nedir?", "choices": ["Aynı dil", "JavaScript, Java'nın web sürümü", "İsim benzerliği dışında ayrı diller", "Java, JavaScript'ten türedi"], "correctIndex": 2 },
+      { "category": "İnternet", "text": "\"Emoji\" kelimesi hangi dilden gelir?", "choices": ["İngilizce", "Japonca", "Korece", "Çince"], "correctIndex": 1 },
+      { "category": "Yazılım", "text": "Linux'un maskotu hangi hayvandır?", "choices": ["Penguen", "Kedi", "Tilki", "Baykuş"], "correctIndex": 0 }
+    ]
+  },
+  {
+    "id": "8f1c2a4e-0000-4c1a-9d3e-000000000004",
+    "title": "Türkiye",
+    "description": "Doğudan batıya: şehirler, lezzetler ve hikâyeler.",
+    "questions": [
+      { "category": "Coğrafya", "text": "Türkiye'nin en yüksek dağı hangisidir?", "choices": ["Erciyes", "Ağrı Dağı", "Uludağ", "Süphan"], "correctIndex": 1 },
+      { "category": "Tarih", "text": "Ankara hangi yıl başkent ilan edildi?", "choices": ["1920", "1923", "1925", "1938"], "correctIndex": 1 },
+      { "category": "Coğrafya", "text": "Türkiye'de kaç il vardır?", "choices": ["76", "79", "81", "83"], "correctIndex": 2 },
+      { "category": "Coğrafya", "text": "Türkiye'nin en büyük gölü hangisidir?", "choices": ["Tuz Gölü", "Beyşehir Gölü", "Van Gölü", "Eğirdir Gölü"], "correctIndex": 2 },
+      { "category": "Gezi", "text": "Peri bacalarıyla ünlü bölge hangisidir?", "choices": ["Pamukkale", "Kapadokya", "Safranbolu", "Efes"], "correctIndex": 1 },
+      { "category": "Gezi", "text": "Pamukkale travertenleri hangi ildedir?", "choices": ["İzmir", "Muğla", "Denizli", "Aydın"], "correctIndex": 2 },
+      { "category": "Coğrafya", "text": "İstanbul Boğazı hangi iki denizi birbirine bağlar?", "choices": ["Ege ve Marmara", "Karadeniz ve Marmara", "Akdeniz ve Ege", "Karadeniz ve Ege"], "correctIndex": 1 },
+      { "category": "Mutfak", "text": "Simidin üzerinde geleneksel olarak ne bulunur?", "choices": ["Haşhaş", "Susam", "Çörek otu", "Ayçekirdeği"], "correctIndex": 1 },
+      { "category": "Kültür", "text": "Mevlana'nın türbesi hangi şehirdedir?", "choices": ["Bursa", "Konya", "Kayseri", "Sivas"], "correctIndex": 1 },
+      { "category": "Kültür", "text": "Karagöz ile Hacivat gölge oyunu en çok hangi şehirle özdeşleşmiştir?", "choices": ["Bursa", "Edirne", "Manisa", "Bolu"], "correctIndex": 0 },
+      { "category": "Kültür", "text": "Nasreddin Hoca'nın türbesi hangi ilçededir?", "choices": ["Akşehir", "Safranbolu", "Bodrum", "Kuşadası"], "correctIndex": 0 }
+    ]
+  },
+  {
+    "id": "8f1c2a4e-0000-4c1a-9d3e-000000000005",
+    "title": "Bilim",
+    "description": "Atomlardan galaksilere: laboratuvar önlüğünü giy.",
+    "questions": [
+      { "category": "Kimya", "text": "Suyun kimyasal formülü nedir?", "choices": ["H2O", "CO2", "O2", "NaCl"], "correctIndex": 0 },
+      { "category": "Biyoloji", "text": "İnsan vücudunun en büyük organı hangisidir?", "choices": ["Karaciğer", "Beyin", "Deri", "Akciğer"], "correctIndex": 2 },
+      { "category": "Uzay", "text": "Güneş Sistemi'nin en büyük gezegeni hangisidir?", "choices": ["Satürn", "Jüpiter", "Neptün", "Dünya"], "correctIndex": 1 },
+      { "category": "Fizik", "text": "Deniz seviyesinde su kaç °C'de kaynar?", "choices": ["90", "100", "110", "120"], "correctIndex": 1 },
+      { "category": "Biyoloji", "text": "Bitkiler fotosentez yaparken havadan hangi gazı alır?", "choices": ["Oksijen", "Azot", "Karbondioksit", "Hidrojen"], "correctIndex": 2 },
+      { "category": "Biyoloji", "text": "Yetişkin bir insanın iskeletinde kaç kemik vardır?", "choices": ["186", "206", "226", "256"], "correctIndex": 1 },
+      { "category": "Fizik", "text": "Işığın boşluktaki hızı yaklaşık ne kadardır?", "choices": ["3.000 km/s", "30.000 km/s", "300.000 km/s", "3.000.000 km/s"], "correctIndex": 2 },
+      { "category": "Biyoloji", "text": "DNA molekülünün şekli nasıl tanımlanır?", "choices": ["Tek sarmal", "Çift sarmal", "Küp", "Halka"], "correctIndex": 1 },
+      { "category": "Kimya", "text": "Altının kimyasal sembolü nedir?", "choices": ["Ag", "Al", "Au", "Gd"], "correctIndex": 2 },
+      { "category": "Uzay", "text": "Halkalarıyla en çok tanınan gezegen hangisidir?", "choices": ["Mars", "Satürn", "Venüs", "Merkür"], "correctIndex": 1 },
+      { "category": "Fizik", "text": "Yerçekimi, düşen elma hikâyesiyle hangi bilim insanıyla özdeşleşmiştir?", "choices": ["Albert Einstein", "Isaac Newton", "Galileo Galilei", "Nikola Tesla"], "correctIndex": 1 }
+    ]
+  }
+]
