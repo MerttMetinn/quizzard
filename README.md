@@ -1,9 +1,13 @@
 # Quizzard 🧙
 
-> Bilgi büyücüleri arenası — arkadaşlarınla gerçek zamanlı bilgi yarışması.
+> Bilgi büyücüleri arenası — arkadaşlarınla telefondan oynadığın, gerçek zamanlı bilgi yarışması.
 
-Şu an **Faz 0 (iskelet)** tamamlandı: tek kişilik quiz ekranı, API, testler, Docker ve CI hazır.
-Sonraki adımlar için [yol haritasına](docs/ROADMAP.md) bak.
+**Durum:** v0.1 (temel) tamamlandı — tek kişilik quiz, PostgreSQL, testler, Docker ve CI hazır.
+Sıradaki kilometre taşı **M1 — İçerik** (soru paketleri).
+
+- Ürün: [docs/PRODUCT.md](docs/PRODUCT.md) — kimin için, neden, MVP'de ne var
+- Yol haritası: [docs/ROADMAP.md](docs/ROADMAP.md)
+- Mimari kararlar: [docs/adr/](docs/adr/)
 
 ## Teknoloji
 

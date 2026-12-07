@@ -1,0 +1,33 @@
+name: Özellik
+description: Kullanıcıya yeni bir değer katan iş (yol haritasındaki bir madde gibi).
+title: "feat: "
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Kullanıcı hikâyesi
+      description: Kim, ne istiyor, neden?
+      placeholder: "Bir **oyuncu** olarak, **oda kodunu QR ile okutabilmek** istiyorum, **çünkü kod yazmak telefonda zahmetli**."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kabul kriterleri
+      description: Bu iş bittiğinde neler doğru olmalı? Test edilebilir maddeler yaz.
+      placeholder: |
+        - [ ] Host ekranında oda kodunun yanında QR görünür
+        - [ ] QR okutulunca katılma sayfası kod dolu açılır
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Teknik notlar
+      description: Bilinen kısıtlar, olası yaklaşımlar, açık sorular (isteğe bağlı).
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Kapsam dışı
+      description: Bu issue'da bilinçli olarak yapılmayacaklar (isteğe bağlı).

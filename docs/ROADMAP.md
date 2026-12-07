@@ -1,77 +1,92 @@
 # Quizzard Yol Haritası 🧙
 
-Takvim yok; her faz kendi içinde küçük PR'lara bölünür. Her fazın sonunda CI yeşil, `docker compose up` çalışır durumda olmalı.
-"Öğrenilecekler" sütunu, o fazın asıl amacını gösterir — özellik çıkarmak kadar öğrenmek de hedef.
+Yol haritası **teknolojiye göre değil, kullanıcıya sağlanan değere göre** sıralanır: her kilometre taşı
+bittiğinde birisi daha önce yapamadığı bir şeyi yapabilir. Ürünün ne olduğu ve kimin için olduğu:
+[PRODUCT.md](PRODUCT.md).
 
-## Faz 0 — İskelet ✅
+- Takvim yok. Her madde bir GitHub **issue**'su, her kilometre taşı bir GitHub **milestone**'udur.
+- Her kilometre taşı bir **sürüm** (v0.x) olarak etiketlenir.
+- "Öğrenilecekler" o aşamanın teknik kazanımlarını gösterir — öğrenmek de hedefin parçası.
 
-- [x] .NET 10 Minimal API, health check'ler (`/health/live`, `/health/ready`)
-- [x] Bellek içi soru bankası + `GET /api/questions/random`, `POST /api/questions/{id}/answer`
-- [x] React + Vite + TypeScript tek kişilik quiz ekranı
-- [x] xUnit entegrasyon testleri (WebApplicationFactory), Vitest + Testing Library
-- [x] Docker Compose (PostgreSQL + API + nginx'li web)
-- [x] GitHub Actions: build, test, lint, compose smoke test; Dependabot
+## Tamamlananlar — v0.1 Temel ✅
 
-## Faz 1 — Kalıcı veri
+- [x] .NET 10 Minimal API, health check'ler, React + Vite + TypeScript tek kişilik quiz ekranı
+- [x] xUnit v3 + Testcontainers ile gerçek Postgres'e karşı entegrasyon testleri, Vitest + Testing Library
+- [x] Docker Compose (PostgreSQL 19 + API + nginx'li web)
+- [x] GitHub Actions: format, build, migration kontrolü, test, lint, compose smoke test; Dependabot
+- [x] EF Core + PostgreSQL, ilk migration, seed verisi (ADR 0002)
 
-- [x] EF Core + PostgreSQL, ilk migration (bkz. ADR 0002)
-- [ ] `QuestionPack` (soru paketi) modeli: bir paket = başlık, zorluk, sorular
-- [x] Seed verisi; `InMemoryQuestionBank` yerine `EfQuestionBank`
-- [x] Testcontainers ile gerçek Postgres'e karşı entegrasyon testleri
-- [ ] Soru paketi CRUD endpoint'leri + doğrulama (FluentValidation veya .NET 10 yerleşik validation)
+---
 
-**Öğrenilecekler:** EF Core modelleme, migration stratejisi, Testcontainers, validation, ProblemDetails.
+## M1 — İçerik (v0.2)
 
-## Faz 2 — Büyücüler (kimlik)
+**Bitince:** Soru ustası kendi soru paketini oluşturup düzenleyebilir; oyun hazır paketlerden soru çeker.
 
-- [ ] Kayıt / giriş (ASP.NET Core Identity, cookie veya JWT — karşılaştırıp karar ver, ADR yaz)
-- [ ] Büyücü profili: takma ad, avatar, unvan ("Çırak", "Usta", "Arşimag")
-- [ ] Frontend: React Router, TanStack Query, react-hook-form + zod
-- [ ] Yetkilendirme: yalnızca paket sahibi paketini düzenleyebilir
+- [ ] `QuestionPack` modeli: başlık, açıklama, kategori, sorular (+ migration)
+- [ ] Paket API'si: listele, getir, oluştur, güncelle, sil + doğrulama (ProblemDetails)
+- [ ] Hazır başlangıç paketleri (seed): genel kültür, yazılım, Türkiye, bilim
+- [ ] Frontend: React Router, TanStack Query; paket listesi ve paket editörü ekranları
+- [ ] Tek kişilik mod seçilen paketten soru sorar
 
-**Öğrenilecekler:** AuthN/AuthZ, policy-based authorization, sunucu durumu yönetimi (TanStack Query).
+**Öğrenilecekler:** İlişkisel modelleme (1-N), REST tasarımı, doğrulama, sunucu durumu yönetimi (TanStack Query), formlar.
 
-## Faz 3 — Arena (gerçek zamanlı çok oyunculu) ⚔️
+## M2 — Oynanabilir MVP (v0.3) ⚔️
 
-- [ ] SignalR hub: oda oluştur, 6 haneli kodla katıl (Kahoot tarzı)
-- [ ] Oyun durum makinesi: Lobi → Soru → Cevaplar → Skor → … → Final
-- [ ] Sunucu taraflı zamanlayıcı (BackgroundService / PeriodicTimer), hız bonuslu puanlama
-- [ ] Bağlantı kopması / yeniden bağlanma senaryoları
-- [ ] Frontend: SignalR client, animasyonlu skor tablosu
+**Bitince:** Bir grup arkadaş aynı odada, telefonlarından, baştan sona bir oyun oynayabilir.
 
-**Öğrenilecekler:** SignalR, state machine tasarımı, eşzamanlılık, sunucu otoritesi (hileye karşı).
+- [ ] Tasarım sistemi: renkler, tipografi, bileşenler; host (büyük ekran) ve oyuncu (telefon) düzenleri
+- [ ] Oda oluştur (host) + 6 haneli kod ve QR ile katıl (oyuncu, takma ad, hesap yok)
+- [ ] SignalR hub ve lobi: kimin katıldığı canlı görünür, host oyunu başlatır
+- [ ] Oyun durum makinesi: Lobi → Soru → Cevaplar → Skor → … → Podyum
+- [ ] Sunucu taraflı zamanlayıcı, hız bonuslu puanlama (sunucu hakem; istemciye güvenilmez)
+- [ ] Ara skor tablosu, final podyumu, "tekrar oyna"
+- [ ] Bağlantı kopması / yeniden bağlanma (sayfa yenilense de oyuna dönebilme)
+- [ ] Playwright uçtan uca testi: host + 3 oyuncu bir oyunu baştan sona oynar
 
-## Faz 4 — Ölçek ve performans
+**Öğrenilecekler:** SignalR (hub, group), durum makinesi, eşzamanlılık, gerçek zamanlı UI, E2E testleri.
 
-- [ ] Redis: liderlik tablosu (sorted set), cache, SignalR backplane
-- [ ] Rate limiting (ASP.NET Core yerleşik middleware)
-- [ ] Yük testi (k6) ve darboğaz analizi
+## M3 — Yayında (v0.4, açık beta) 🚀
 
-**Öğrenilecekler:** Dağıtık durum, cache invalidation, yatay ölçekleme.
+**Bitince:** Quizzard gerçek bir adreste; herkes linkle arkadaşlarını oyuna çağırabilir.
 
-## Faz 5 — Kalite ve gözlemlenebilirlik
+- [ ] Ortam: bulut sağlayıcı seçimi (ADR), alan adı, HTTPS
+- [ ] CD: `main`'den GitHub Container Registry'ye imaj, staging ve production ortamları
+- [ ] Üretimde migration ayrı adım (migration bundle), sırlar GitHub Environments'ta
+- [ ] Gözlemlenebilirlik: OpenTelemetry (trace, metric, log), hata izleme ve alarm
+- [ ] Ürün ölçümleri: PRODUCT.md'deki başarı ölçütlerini toplayan olaylar (gizliliğe saygılı)
+- [ ] Tanıtım sayfası, gizlilik/KVKK metni, rate limiting ve kötüye kullanım önlemleri
+- [ ] Sürüm yönetimi: semantik versiyon, otomatik CHANGELOG ve release notları
 
-- [ ] Playwright E2E testleri (CI'da compose'a karşı)
-- [ ] OpenAPI dokümanından TypeScript client üretimi (elle yazılan tipleri kaldır)
-- [ ] OpenTelemetry: trace + metric + log; .NET Aspire dashboard ile yerelde izleme
-- [ ] Kod kapsamı raporu ve PR yorumu
+**Öğrenilecekler:** Deploy stratejileri, sır yönetimi, observability, üretim işletimi.
 
-**Öğrenilecekler:** Test piramidi, sözleşme odaklı geliştirme, observability.
+## M4 — Hesaplar (v0.5)
 
-## Faz 6 — Sürekli teslimat (CD)
+**Bitince:** Kayıt olan kullanıcı paketlerini saklar, paylaşır; profilinde oyun geçmişini görür.
 
-- [ ] İmajları GitHub Container Registry'ye push (yalnızca `main`)
-- [ ] Semantik versiyonlama + otomatik release notları
-- [ ] Bir ortama deploy (Azure Container Apps / Fly.io / VPS + Compose), migration adımı
-- [ ] Ortam bazlı sırlar (GitHub Environments)
+- [ ] Kayıt / giriş (yöntem ADR ile seçilecek)
+- [ ] Paket sahipliği ve yetkilendirme; paketi link ile paylaşma
+- [ ] Büyücü profili: takma ad, avatar, unvan ("Çırak", "Usta", "Arşimag"), oyun geçmişi
+- [ ] Misafir oyuncunun oyun sonunda hesaba geçebilmesi
 
-**Öğrenilecekler:** Release yönetimi, deploy stratejileri, sır yönetimi.
+**Öğrenilecekler:** AuthN/AuthZ, policy-based authorization, güvenli oturum yönetimi.
 
-## Faz 7 — Eğlence katmanı ✨
+## M5 — Eğlence ve büyüme (v1.0) ✨
+
+**Bitince:** Oyun, arkadaş gruplarının tekrar tekrar açtığı bir parti oyunu olur.
 
 - [ ] Büyü kartları (power-up): %50 joker, zamanı dondur, rakibin ekranını bulanıklaştır
-- [ ] Başarımlar (achievements) — domain event'lerle
-- [ ] Claude API ile konu verilerek otomatik soru paketi üretimi (+ insan onayı akışı)
+- [ ] Başarımlar — domain event'lerle
+- [ ] Claude API ile konu verilerek soru paketi üretimi (+ insan onayı akışı)
 - [ ] Günlük meydan okuma: herkes aynı 5 soruyu çözer
+- [ ] Redis: liderlik tablosu, SignalR backplane; yük testi (k6)
 
-**Öğrenilecekler:** Domain events, harici API entegrasyonu, LLM çıktısını doğrulama.
+**Öğrenilecekler:** Domain events, harici API ve LLM çıktısını doğrulama, dağıtık durum, yatay ölçekleme.
+
+---
+
+## Sürekli işler (her kilometre taşında)
+
+- Bağımlılık güncellemeleri (Dependabot PR'ları) ve güvenlik uyarıları
+- Erişilebilirlik ve mobil uyumluluk kontrolü
+- OpenAPI'den TypeScript client üretimi (sözleşme senkronunu elle tutmayı bırakmak için, en geç M2)
+- .NET 11 / Node LTS gibi büyük sürüm geçişleri: ayrı PR + ADR
