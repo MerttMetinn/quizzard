@@ -1,5 +1,6 @@
-// Backend sözleşmesi (Quizzard.Api/Questions/Question.cs ile senkron tutulmalı).
+// Backend sözleşmesi (Quizzard.Api/Questions/QuestionContracts.cs ile senkron tutulmalı).
 // İleride OpenAPI dokümanından otomatik tip üretimine geçilecek (bkz. docs/ROADMAP.md).
+import { request } from './http'
 
 export interface Question {
   id: string
@@ -11,14 +12,6 @@ export interface Question {
 export interface AnswerResult {
   correct: boolean
   correctIndex: number
-}
-
-async function request<T>(input: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(input, init)
-  if (!response.ok) {
-    throw new Error(`İstek başarısız: ${response.status} ${response.statusText}`)
-  }
-  return (await response.json()) as T
 }
 
 export function fetchRandomQuestion(): Promise<Question> {

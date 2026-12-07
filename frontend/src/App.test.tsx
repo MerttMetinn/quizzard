@@ -1,23 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import App from './App'
+import { jsonResponse, renderApp } from './test/render'
 
-const question = {
-  id: 'q-1',
-  category: 'Yazılım',
-  text: 'HTTP 418 durum kodunun anlamı nedir?',
-  choices: ['Not Found', "I'm a teapot", 'Too Many Requests', 'Gone'],
-}
-
-function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
-describe('App', () => {
+describe('App (sayfa yapısı)', () => {
   const fetchMock = vi.fn<typeof fetch>()
 
   beforeEach(() => {
@@ -25,51 +11,23 @@ describe('App', () => {
     vi.stubGlobal('fetch', fetchMock)
   })
 
-  it('soruyu ve şıkları gösterir', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse(question))
+  it('bilinmeyen adreste 404 sayfası gösterir', () => {
+    renderApp('/olmayan-sayfa')
 
-    render(<App />)
-
-    expect(await screen.findByText(question.text)).toBeInTheDocument()
-    for (const choice of question.choices) {
-      expect(screen.getByRole('button', { name: choice })).toBeInTheDocument()
-    }
+    expect(screen.getByRole('heading', { name: /kaybolmuş/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ana sayfaya dön' })).toHaveAttribute('href', '/')
   })
 
-  it('doğru cevapta skoru ve seriyi artırır', async () => {
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse(question))
-      .mockResolvedValueOnce(jsonResponse({ correct: true, correctIndex: 1 }))
-
-    render(<App />)
-    await userEvent.click(await screen.findByRole('button', { name: "I'm a teapot" }))
-
-    expect(await screen.findByText(/Doğru!/)).toBeInTheDocument()
-    expect(screen.getByTestId('score')).toHaveTextContent('1')
-    expect(screen.getByTestId('streak')).toHaveTextContent('1')
-    expect(fetchMock).toHaveBeenLastCalledWith(
-      '/api/questions/q-1/answer',
-      expect.objectContaining({ method: 'POST', body: JSON.stringify({ choiceIndex: 1 }) }),
+  it('menüden Paketler sayfasına geçer ve aktif bağlantıyı işaretler', async () => {
+    fetchMock.mockImplementation(async (input) =>
+      String(input) === '/api/packs' ? jsonResponse([]) : jsonResponse({}, 500),
     )
-  })
+    renderApp('/')
 
-  it('yanlış cevapta skoru artırmaz', async () => {
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse(question))
-      .mockResolvedValueOnce(jsonResponse({ correct: false, correctIndex: 1 }))
+    const nav = screen.getByRole('navigation', { name: 'Ana menü' })
+    await userEvent.click(screen.getByRole('link', { name: 'Paketler' }))
 
-    render(<App />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Gone' }))
-
-    expect(await screen.findByText(/Yanlış!/)).toBeInTheDocument()
-    expect(screen.getByTestId('score')).toHaveTextContent('0')
-  })
-
-  it('backend hatasında hata mesajı gösterir', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse({}, 500))
-
-    render(<App />)
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Backend'e ulaşılamadı/)
+    expect(await screen.findByRole('heading', { name: 'Soru paketleri' })).toBeInTheDocument()
+    expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent('Paketler')
   })
 })
