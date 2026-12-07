@@ -1,11 +1,19 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Quizzard.Api.Data;
+using Quizzard.Api.Packs;
 using Quizzard.Api.Questions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+// İstek DTO'larındaki doğrulama kurallarını (DataAnnotations + IValidatableObject) her endpoint'te
+// otomatik çalıştırır; hata varsa 400 + ProblemDetails döner.
+builder.Services.AddValidation();
+// Development'ta minimal API, okunamayan istekte (ör. bozuk JSON) istisna fırlatır; UseExceptionHandler
+// bunu 500'e çevirirdi. Her ortamda 400 dönsün (gövdeyi UseStatusCodePages ProblemDetails olarak yazar).
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddQuizzardDatabase();
 builder.Services.AddScoped<IQuestionBank, EfQuestionBank>();
 
@@ -35,6 +43,7 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => fa
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") });
 
 app.MapQuestionEndpoints();
+app.MapPackEndpoints();
 
 await app.RunAsync();
 

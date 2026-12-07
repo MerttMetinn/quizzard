@@ -23,7 +23,7 @@ bittiğinde birisi daha önce yapamadığı bir şeyi yapabilir. Ürünün ne ol
 **Bitince:** Soru ustası kendi soru paketini oluşturup düzenleyebilir; oyun hazır paketlerden soru çeker.
 
 - [x] `QuestionPack` modeli: başlık, açıklama, sorular (+ migration, mevcut sorular "Karışık" paketine taşındı)
-- [ ] Paket API'si: listele, getir, oluştur, güncelle, sil + doğrulama (ProblemDetails)
+- [x] Paket API'si: listele, getir, oluştur, güncelle, sil + doğrulama (ProblemDetails)
 - [ ] Hazır başlangıç paketleri (seed): genel kültür, yazılım, Türkiye, bilim
 - [ ] Frontend: React Router, TanStack Query; paket listesi ve paket editörü ekranları
 - [ ] Tek kişilik mod seçilen paketten soru sorar
