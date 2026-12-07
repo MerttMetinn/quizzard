@@ -27,7 +27,7 @@ bittiğinde birisi daha önce yapamadığı bir şeyi yapabilir. Ürünün ne ol
 - [ ] Hazır başlangıç paketleri (seed): genel kültür, yazılım, Türkiye, bilim
 - [x] Frontend: React Router, TanStack Query; paket listesi ekranı
 - [x] Frontend: paket editörü ekranı (oluştur, düzenle, sil)
-- [ ] Tek kişilik mod seçilen paketten soru sorar
+- [x] Tek kişilik mod seçilen paketten soru sorar
 
 **Öğrenilecekler:** İlişkisel modelleme (1-N), REST tasarımı, doğrulama, sunucu durumu yönetimi (TanStack Query), formlar.
 

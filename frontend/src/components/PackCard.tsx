@@ -18,6 +18,13 @@ export function PackCard({ pack }: PackCardProps) {
           Düzenle
         </Link>
       </div>
+      <Link
+        to={`/packs/${pack.id}/play`}
+        className="button-link pack-card__play"
+        aria-label={`${pack.title} paketiyle tek başına oyna`}
+      >
+        Tek başına oyna
+      </Link>
     </article>
   )
 }

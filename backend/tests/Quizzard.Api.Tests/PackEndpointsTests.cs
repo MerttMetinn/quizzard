@@ -141,9 +141,57 @@ public sealed class PackEndpointsTests(QuizzardApiFactory factory)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private async Task<PackDetailResponse> CreatePackAsync()
+    [Fact]
+    public async Task Play_ReturnsEveryQuestionOnceWithoutAnswers()
     {
-        var response = await _client.PostAsJsonAsync("/api/packs", ValidRequest(), Ct);
+        var pack = await CreatePackAsync(BigRequest(questionCount: 12));
+
+        var response = await _client.GetAsync($"/api/packs/{pack.Id}/play", Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = await response.Content.ReadAsStringAsync(Ct);
+        Assert.DoesNotContain("correctIndex", json, StringComparison.OrdinalIgnoreCase);
+
+        var play = await response.Content.ReadFromJsonAsync<PackPlayResponse>(Ct);
+        Assert.NotNull(play);
+        Assert.Equal(pack.Title, play.Title);
+        Assert.Equal(pack.Questions.Select(q => q.Id).Order(), play.Questions.Select(q => q.Id).Order());
+    }
+
+    [Fact]
+    public async Task Play_ShufflesQuestionOrderBetweenRounds()
+    {
+        var pack = await CreatePackAsync(BigRequest(questionCount: 12));
+
+        // 12 sorunun 5 turda hep aynı sırada gelme olasılığı (1/12!)^4: pratikte sıfır.
+        var orders = new HashSet<string>();
+        for (var round = 0; round < 5; round++)
+        {
+            var play = await _client.GetFromJsonAsync<PackPlayResponse>($"/api/packs/{pack.Id}/play", Ct);
+            orders.Add(string.Join(',', play!.Questions.Select(q => q.Id)));
+        }
+
+        Assert.True(orders.Count > 1, "Sorular her turda aynı sırayla geldi.");
+    }
+
+    [Fact]
+    public async Task Play_UnknownPack_ReturnsNotFound()
+    {
+        var response = await _client.GetAsync($"/api/packs/{Guid.NewGuid()}/play", Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private static SavePackRequest BigRequest(int questionCount) =>
+        new("Büyük paket", null,
+        [
+            .. Enumerable.Range(1, questionCount)
+                .Select(i => new SaveQuestionRequest(null, $"Soru {i}?", ["Evet", "Hayır"], i % 2)),
+        ]);
+
+    private async Task<PackDetailResponse> CreatePackAsync(SavePackRequest? request = null)
+    {
+        var response = await _client.PostAsJsonAsync("/api/packs", request ?? ValidRequest(), Ct);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<PackDetailResponse>(Ct))!;
     }
