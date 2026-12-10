@@ -51,4 +51,7 @@ hesap olmadan oyuncuların kim olduğunun nasıl bilineceği ve oyun saatinin sa
 
 - Yerel geliştirme ve testler için Docker'da Redis gerekir (`docker compose up db redis`).
 - `/health/ready` artık Postgres'e ek olarak Redis'e PING atar; Redis yoksa API trafik almaz.
-- Redis'teki veri biçimi (anahtar adları, TTL'ler) oda issue'sunda (#27) belirlenecek.
+- Redis'teki veri biçimi #27'de belirlendi (ayrıntı: `Rooms/RoomStore.cs`): bir oda `room:{KOD}`,
+  `room:{KOD}:players` ve `room:{KOD}:nicknames` hash'lerinden oluşur; süslü parantez Redis Cluster'da üçünü
+  aynı düğümde tutar. Üçü de 30 dakika hareketsizlikten sonra silinir (TTL, her katılımda yenilenir).
+  Katılım kontrolleri atomik olsun diye tek bir Lua betiğinde çalışır. Oda en fazla 10 oyuncu alır.
