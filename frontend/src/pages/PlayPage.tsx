@@ -3,6 +3,7 @@ import { fetchRandomQuestion, submitAnswer, type AnswerResult, type Question } f
 import { QuestionCard } from '../components/QuestionCard'
 import { Button } from '../components/ui/Button'
 import { FlameIcon } from '../components/ui/Icon'
+import { useSound } from '../sound/useSound'
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -17,6 +18,7 @@ export function PlayPage() {
   // Her "round" değişiminde yeni soru çekilir. Effect yalnızca dış sistemle (API) senkronize olur;
   // state sıfırlama işi butona basıldığı anda olay işleyicisinde yapılır.
   const [round, setRound] = useState(0)
+  const { play } = useSound()
 
   useEffect(() => {
     let cancelled = false // StrictMode'daki çift çalıştırmada ve hızlı tıklamalarda yarış durumunu önler
@@ -44,9 +46,11 @@ export function PlayPage() {
   async function handleSelect(choiceIndex: number) {
     if (!question) return
     setSelectedIndex(choiceIndex)
+    play('secim')
     try {
       const answer = await submitAnswer(question.id, choiceIndex)
       setResult(answer)
+      play(answer.correct ? 'dogru' : 'yanlis')
       if (answer.correct) {
         setScore((s) => s + 1)
         setStreak((s) => s + 1)
