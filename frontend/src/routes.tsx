@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router'
 import { Layout } from './components/Layout'
+import { DesignPage, HostPreviewPage, PlayerPreviewPage } from './pages/DesignPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { EditPackPage, NewPackPage } from './pages/PackEditorPage'
 import { PackPlayPage } from './pages/PackPlayPage'
@@ -20,7 +21,11 @@ export const routes: RouteObject[] = [
       { path: 'packs/new', element: <NewPackPage /> },
       { path: 'packs/:id/edit', element: <EditPackPage /> },
       { path: 'packs/:id/play', element: <PackPlayPage /> },
+      { path: 'tasarim', element: <DesignPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
+  // Düzen önizlemeleri uygulama kabuğu olmadan, tam ekran açılır.
+  { path: 'tasarim/host', element: <HostPreviewPage /> },
+  { path: 'tasarim/oyuncu', element: <PlayerPreviewPage /> },
 ]

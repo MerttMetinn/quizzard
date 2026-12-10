@@ -5,6 +5,10 @@ import { ApiError } from '../api/http'
 import { fetchPackPlay, packKeys, type PackPlay } from '../api/packs'
 import { submitAnswer, type AnswerResult } from '../api/questions'
 import { QuestionCard } from '../components/QuestionCard'
+import { Button } from '../components/ui/Button'
+import { buttonClass } from '../components/ui/buttonClass'
+import { FlameIcon } from '../components/ui/Icon'
+import { Stage } from '../components/ui/Stage'
 
 export function PackPlayPage() {
   const { id = '' } = useParams()
@@ -31,14 +35,12 @@ export function PackPlayPage() {
     return (
       <section className="empty-state" role="alert">
         <p>{notFound ? 'Bu paket bulunamadı. Silinmiş olabilir.' : 'Büyü ters tepti! Sorular yüklenemedi.'}</p>
-        {!notFound && (
-          <button type="button" onClick={() => void refetch()}>
-            Tekrar dene
-          </button>
-        )}
-        <Link to="/packs" className="button-link button-secondary">
-          Paketlere dön
-        </Link>
+        <div className="empty-state__actions">
+          {!notFound && <Button onClick={() => void refetch()}>Tekrar dene</Button>}
+          <Link to="/packs" className={buttonClass('ikincil')}>
+            Paketlere dön
+          </Link>
+        </div>
       </section>
     )
   }
@@ -118,7 +120,8 @@ function SoloRound({ play, onReplay }: SoloRoundProps) {
             Doğru: <strong data-testid="score">{correctCount}</strong>
           </span>
           <span>
-            Seri: <strong data-testid="streak">{streak}</strong> {streak >= 3 && '🔥'}
+            Seri: <strong data-testid="streak">{streak}</strong>
+            {streak >= 3 && <FlameIcon className="simge" />}
           </span>
         </div>
       </header>
@@ -131,17 +134,15 @@ function SoloRound({ play, onReplay }: SoloRoundProps) {
       />
 
       {answerError && (
-        <p className="error" role="alert">
+        <p className="form-error error" role="alert">
           Cevap gönderilemedi, tekrar seç.
         </p>
       )}
 
       {result && (
         <div className="feedback" role="status">
-          <p>{result.correct ? 'Doğru! ✨' : 'Yanlış! 💥'}</p>
-          <button type="button" onClick={goNext}>
-            {isLast ? 'Sonucu gör' : 'Sonraki soru'}
-          </button>
+          <p>{result.correct ? 'Doğru! Büyü tuttu.' : 'Yanlış! Büyü ters tepti.'}</p>
+          <Button onClick={goNext}>{isLast ? 'Sonucu gör' : 'Sonraki soru'}</Button>
         </div>
       )}
     </section>
@@ -159,11 +160,11 @@ interface RoundSummaryProps {
 function RoundSummary({ title, correctCount, total, bestStreak, onReplay }: RoundSummaryProps) {
   const ratio = total === 0 ? 0 : correctCount / total
   const verdict =
-    ratio === 1 ? 'Kusursuz! Büyücü cübbesini hak ettin. 🧙' : ratio >= 0.6 ? 'Gayet iyi, ısındın! 🔥' : 'Isınma turu sayılır. 💪'
+    ratio === 1 ? 'Kusursuz! Büyücü cübbesini hak ettin.' : ratio >= 0.6 ? 'Gayet iyi, ısındın!' : 'Isınma turu sayılır.'
 
   return (
     <section className="play">
-      <article className="card round-summary" aria-labelledby="round-summary-title">
+      <Stage as="article" lightUp className="round-summary" aria-labelledby="round-summary-title">
         <p className="muted">{title}</p>
         <h1 id="round-summary-title">Tur bitti!</h1>
         <p className="round-summary__score">
@@ -174,14 +175,12 @@ function RoundSummary({ title, correctCount, total, bestStreak, onReplay }: Roun
         </p>
         <p className="muted">{verdict}</p>
         <div className="round-summary__actions">
-          <button type="button" onClick={onReplay}>
-            Tekrar oyna
-          </button>
-          <Link to="/packs" className="button-link button-secondary">
+          <Button onClick={onReplay}>Tekrar oyna</Button>
+          <Link to="/packs" className={buttonClass('ikincil')}>
             Paketlere dön
           </Link>
         </div>
-      </article>
+      </Stage>
     </section>
   )
 }

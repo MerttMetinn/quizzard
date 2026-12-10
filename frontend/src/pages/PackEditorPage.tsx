@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { ApiError } from '../api/http'
 import { createPack, deletePack, fetchPack, packKeys, updatePack, type SavePackRequest } from '../api/packs'
 import { PackForm } from '../components/PackForm'
+import { buttonClass } from '../components/ui/buttonClass'
 
 export function NewPackPage() {
   const queryClient = useQueryClient()
@@ -40,7 +41,7 @@ export function EditPackPage() {
     return (
       <section className="empty-state" role="alert">
         <p>{notFound ? 'Bu paket bulunamadı. Silinmiş olabilir.' : 'Büyü ters tepti! Paket yüklenemedi.'}</p>
-        <Link to="/packs" className="button-link">
+        <Link to="/packs" className={buttonClass('birincil')}>
           Paketlere dön
         </Link>
       </section>

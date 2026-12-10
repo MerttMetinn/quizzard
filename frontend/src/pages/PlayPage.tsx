@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchRandomQuestion, submitAnswer, type AnswerResult, type Question } from '../api/questions'
 import { QuestionCard } from '../components/QuestionCard'
+import { Button } from '../components/ui/Button'
+import { FlameIcon } from '../components/ui/Icon'
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -66,19 +68,22 @@ export function PlayPage() {
             Skor: <strong data-testid="score">{score}</strong>
           </span>
           <span>
-            Seri: <strong data-testid="streak">{streak}</strong> {streak >= 3 && '🔥'}
+            Seri: <strong data-testid="streak">{streak}</strong>
+            {streak >= 3 && <FlameIcon className="simge" />}
           </span>
         </div>
       </header>
 
-      {status === 'loading' && <p className="muted">Büyü hazırlanıyor…</p>}
+      {status === 'loading' && (
+        <p className="muted" role="status">
+          Büyü hazırlanıyor…
+        </p>
+      )}
 
       {status === 'error' && (
         <div className="error" role="alert">
           <p>Büyü ters tepti! Backend'e ulaşılamadı.</p>
-          <button type="button" onClick={loadQuestion}>
-            Tekrar dene
-          </button>
+          <Button onClick={loadQuestion}>Tekrar dene</Button>
         </div>
       )}
 
@@ -92,10 +97,8 @@ export function PlayPage() {
           />
           {result && (
             <div className="feedback" role="status">
-              <p>{result.correct ? 'Doğru! ✨' : 'Yanlış! 💥'}</p>
-              <button type="button" onClick={loadQuestion}>
-                Sonraki soru
-              </button>
+              <p>{result.correct ? 'Doğru! Büyü tuttu.' : 'Yanlış! Büyü ters tepti.'}</p>
+              <Button onClick={loadQuestion}>Sonraki soru</Button>
             </div>
           )}
         </>

@@ -51,7 +51,7 @@ describe('Paket editörü', () => {
     await user.type(within(question).getByLabelText('Soru metni'), 'Kahve makinesini kim bozdu?')
     await user.type(within(question).getByLabelText('Şık 1'), 'Ahmet')
     await user.type(within(question).getByLabelText('Şık 2'), 'Ayşe')
-    await user.click(within(question).getByRole('button', { name: '+ Şık ekle' }))
+    await user.click(within(question).getByRole('button', { name: 'Şık ekle' }))
     await user.type(within(question).getByLabelText('Şık 3'), 'Makinenin kendisi')
     await user.click(within(question).getByRole('radio', { name: 'Şık 3 doğru cevap' }))
     await user.click(screen.getByRole('button', { name: 'Kaydet' }))

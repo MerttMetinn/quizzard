@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useBlocker, useNavigate } from 'react-router'
 import { ApiError } from '../api/http'
 import type { PackDetail, SavePackRequest } from '../api/packs'
@@ -16,6 +16,11 @@ import {
   type QuestionDraft,
 } from '../packs/packForm'
 import { ConfirmDialog } from './ConfirmDialog'
+import { Button } from './ui/Button'
+import { buttonClass } from './ui/buttonClass'
+import { Field } from './ui/Field'
+import { CloseIcon, PlusIcon } from './ui/Icon'
+import { Stage } from './ui/Stage'
 
 interface PackFormProps {
   /** Düzenlenen paket; yoksa yeni paket oluşturulur. */
@@ -125,7 +130,7 @@ export function PackForm({ pack, onSave, onDelete }: PackFormProps) {
           <p className="muted">İç espriler serbest, kırıcı olmak yasak.</p>
         </header>
 
-        <section className="card form-section">
+        <Stage as="section" thin className="form-section">
           <Field id="pack-title" label="Başlık" error={errors.title}>
             {(props) => (
               <input
@@ -147,7 +152,7 @@ export function PackForm({ pack, onSave, onDelete }: PackFormProps) {
               />
             )}
           </Field>
-        </section>
+        </Stage>
 
         {draft.questions.map((question, qi) => (
           <QuestionEditor
@@ -165,38 +170,38 @@ export function PackForm({ pack, onSave, onDelete }: PackFormProps) {
 
         {errors.questions && <p className="field-error">{errors.questions}</p>}
 
-        <button
-          type="button"
-          className="button-secondary"
+        <Button
+          variant="ikincil"
           disabled={draft.questions.length >= limits.questionsMax}
           onClick={() => setDraft((d) => ({ ...d, questions: [...d.questions, emptyQuestion()] }))}
         >
-          + Soru ekle
-        </button>
+          <PlusIcon className="simge" />
+          Soru ekle
+        </Button>
 
         {formError && (
-          <p className="error" role="alert">
+          <p className="form-error" role="alert">
             {formError}
           </p>
         )}
 
         <div className="form-actions">
           {onDelete && (
-            <button
-              type="button"
-              className="button-danger form-actions__delete"
+            <Button
+              variant="tehlike"
+              className="form-actions__delete"
               onClick={() => setConfirmingDelete(true)}
               disabled={busy}
             >
               Paketi sil
-            </button>
+            </Button>
           )}
-          <Link to="/packs" className="button-link button-secondary">
+          <Link to="/packs" className={buttonClass('ikincil')}>
             Vazgeç
           </Link>
-          <button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy}>
             {busy ? 'Kaydediliyor…' : 'Kaydet'}
-          </button>
+          </Button>
         </div>
       </form>
 
@@ -253,7 +258,7 @@ function QuestionEditor({
   const choicesError = errors[`${path}.choices`] ?? errors[`${path}.correctIndex`]
 
   return (
-    <fieldset className="card form-section question-editor">
+    <Stage as="fieldset" thin className="form-section question-editor">
       <legend>Soru {number}</legend>
 
       <Field id={`${id}-text`} label="Soru metni" error={errors[`${path}.text`]}>
@@ -286,7 +291,7 @@ function QuestionEditor({
         aria-label={`Soru ${number} şıkları`}
         aria-describedby={choicesError ? `${id}-choices-error` : undefined}
       >
-        <p className="choices-editor__hint muted">Şıklar — doğru olanı işaretle</p>
+        <p className="choices-editor__hint">Şıklar — doğru olanı işaretle</p>
         {question.choices.map((choice, ci) => (
           <div className="choice-row" key={ci}>
             <input
@@ -303,15 +308,14 @@ function QuestionEditor({
               aria-invalid={choicesError ? true : undefined}
               onChange={(e) => onChoiceChange(ci, e.target.value)}
             />
-            <button
-              type="button"
-              className="button-icon"
+            <Button
+              variant="simge"
               aria-label={`Şık ${ci + 1}'i sil`}
               disabled={question.choices.length <= limits.choicesMin}
               onClick={() => onChoiceRemove(ci)}
             >
-              ✕
-            </button>
+              <CloseIcon className="simge" />
+            </Button>
           </div>
         ))}
         {choicesError && (
@@ -322,51 +326,18 @@ function QuestionEditor({
       </div>
 
       <div className="question-editor__actions">
-        <button
-          type="button"
-          className="button-secondary"
+        <Button
+          variant="ikincil"
           disabled={question.choices.length >= limits.choicesMax}
           onClick={() => onChange({ choices: [...question.choices, ''] })}
         >
-          + Şık ekle
-        </button>
-        <button type="button" className="button-secondary" disabled={!canRemove} onClick={onRemove}>
+          <PlusIcon className="simge" />
+          Şık ekle
+        </Button>
+        <Button variant="ikincil" disabled={!canRemove} onClick={onRemove}>
           Soruyu sil
-        </button>
+        </Button>
       </div>
-    </fieldset>
-  )
-}
-
-interface FieldControlProps {
-  id: string
-  'aria-invalid'?: boolean
-  'aria-describedby'?: string
-}
-
-interface FieldProps {
-  id: string
-  label: string
-  error?: string
-  children: (props: FieldControlProps) => ReactNode
-}
-
-/** Etiket + kontrol + hata mesajı; hata, ekran okuyucu için kontrole aria-describedby ile bağlanır. */
-function Field({ id, label, error, children }: FieldProps) {
-  const errorId = `${id}-error`
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {children({
-        id,
-        'aria-invalid': error ? true : undefined,
-        'aria-describedby': error ? errorId : undefined,
-      })}
-      {error && (
-        <p id={errorId} className="field-error">
-          {error}
-        </p>
-      )}
-    </div>
+    </Stage>
   )
 }

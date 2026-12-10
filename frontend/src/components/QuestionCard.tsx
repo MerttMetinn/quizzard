@@ -1,4 +1,6 @@
 import type { AnswerResult, Question } from '../api/questions'
+import { ChoicePlates, type PlateState } from './ChoicePlates'
+import { Stage } from './ui/Stage'
 
 interface QuestionCardProps {
   question: Question
@@ -7,35 +9,27 @@ interface QuestionCardProps {
   onSelect: (choiceIndex: number) => void
 }
 
-function choiceClass(index: number, selectedIndex: number | null, result: AnswerResult | null) {
-  if (!result) return index === selectedIndex ? 'choice choice--pending' : 'choice'
-  if (index === result.correctIndex) return 'choice choice--correct'
-  if (index === selectedIndex) return 'choice choice--wrong'
-  return 'choice choice--dimmed'
+function plateState(index: number, selectedIndex: number | null, result: AnswerResult | null): PlateState {
+  if (!result) return index === selectedIndex ? 'selected' : 'idle'
+  if (index === result.correctIndex) return 'correct'
+  if (index === selectedIndex) return 'wrong'
+  return 'dimmed'
 }
 
 export function QuestionCard({ question, selectedIndex, result, onSelect }: QuestionCardProps) {
-  const locked = selectedIndex !== null
-
   return (
-    <article className="card" aria-labelledby="question-text">
-      <span className="badge">{question.category}</span>
-      <h2 id="question-text">{question.text}</h2>
-      <ul className="choices">
-        {question.choices.map((choice, index) => (
-          // Şıkların sırası soru boyunca sabit; metin tekrar edebileceği için key olarak index kullanılıyor.
-          <li key={index}>
-            <button
-              type="button"
-              className={choiceClass(index, selectedIndex, result)}
-              disabled={locked}
-              onClick={() => onSelect(index)}
-            >
-              {choice}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </article>
+    // key: her yeni soruda perde yeniden yanar.
+    <Stage as="article" key={question.id} lightUp aria-labelledby="question-text">
+      <h2 id="question-text" className="soru__metin">
+        {question.text}
+      </h2>
+      <ChoicePlates
+        choices={question.choices}
+        disabled={selectedIndex !== null}
+        stateOf={(i) => plateState(i, selectedIndex, result)}
+        onSelect={onSelect}
+      />
+      <p className="soru__kategori">Kategori: {question.category}</p>
+    </Stage>
   )
 }
