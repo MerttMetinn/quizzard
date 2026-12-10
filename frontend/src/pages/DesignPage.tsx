@@ -84,9 +84,9 @@ export function DesignPage() {
       <section aria-labelledby="perde-ornek">
         <h2 id="perde-ornek">Perde, form alanı ve tasvirler</h2>
         <Stage>
-          <Badge>Uzay</Badge>
           <h3 className="soru__metin">{sample.question}</h3>
           <ChoicePlates choices={sample.choices} stateOf={(i) => demoStates[i]} label="Tasvir durumları" />
+          <p className="soru__kategori">Kategori: Uzay</p>
         </Stage>
         <Stage thin>
           <Field id="vitrin-ad" label="Takma ad" error={name.length > 12 ? 'En fazla 12 karakter.' : undefined}>
@@ -132,9 +132,9 @@ export function DesignPage() {
 
 export function HostPreviewPage() {
   return (
-    <HostLayout title={`${sample.pack} · Soru 4/10`} roomCode={sample.roomCode} players={sample.players}>
+    <HostLayout title={sample.pack} roomCode={sample.roomCode} players={sample.players}>
       <div className="host__sayac">
-        <span>Soru 4</span>
+        <span>Soru 4/10</span>
         <span className="sayi">14 sn</span>
       </div>
       <h1 className="host__soru">{sample.question}</h1>
@@ -151,14 +151,17 @@ export function PlayerPreviewPage() {
       status={<Badge tone="oda">1240 puan</Badge>}
       stage={
         <>
-          <Badge>Soru 4/10 · 14 sn</Badge>
+          <div className="sayac">
+            <span>Soru 4/10</span>
+            <span className="sayi">14 sn</span>
+          </div>
           <h1>{sample.question}</h1>
         </>
       }
     >
       <ChoicePlates
         choices={sample.choices}
-        className="oyuncu-ekran__tasvirler"
+        className="tasvirler--oda"
         label="Şıklar"
         disabled={selected !== null}
         stateOf={(i) => (selected === null ? 'idle' : i === selected ? 'selected' : 'dimmed')}

@@ -26,7 +26,7 @@ export function ConfirmDialog({
 
   return (
     <div className="dialog-backdrop" onKeyDown={(e) => e.key === 'Escape' && !busy && onCancel()}>
-      <Stage className="dialog" thin role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId}>
+      <Stage className="dialog" thin lightUp role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId}>
         <h2 id={titleId}>{title}</h2>
         <p id={messageId}>{message}</p>
         <div className="dialog__actions">

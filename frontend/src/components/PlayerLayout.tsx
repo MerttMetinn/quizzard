@@ -4,17 +4,17 @@ import { Stage } from './ui/Stage'
 interface PlayerLayoutProps {
   /** Oyuncunun takma adı. */
   name: string
-  /** Sağ üstte duran durum bilgisi (puan, süre). */
+  /** Sağ üstte duran durum bilgisi (puan). */
   status?: ReactNode
-  /** Perdenin üstü: soru numarası, kısa soru metni. */
+  /** Üstteki perde şeridi: sayaç satırı ve soru. */
   stage: ReactNode
-  /** Eylemler (şıklar); başparmağın uzandığı alt bölgede durur. */
+  /** Eylemler (şıklar); odada, başparmağın uzandığı alt bölgede durur. */
   children: ReactNode
 }
 
 /**
- * Telefon düzeni: telefon da küçük bir perdedir. Tek elle oynanır; soru üstte,
- * dokunulan her şey ekranın alt yarısında (başparmak bölgesi).
+ * Telefon düzeni: üstte küçük bir perde şeridi, altta oyuncunun elindeki tasvirler.
+ * Tasvirler perdeden uzakta (geniş gölge) bekler; seçilen perdeye bastırılır ve yanar.
  */
 export function PlayerLayout({ name, status, stage, children }: PlayerLayoutProps) {
   return (
@@ -23,10 +23,10 @@ export function PlayerLayout({ name, status, stage, children }: PlayerLayoutProp
         <span className="oyuncu-ekran__ad">{name}</span>
         {status}
       </header>
-      <Stage as="main" thin className="oyuncu-ekran__perde">
-        <div>{stage}</div>
-        <div className="oyuncu-ekran__eylem">{children}</div>
+      <Stage thin className="oyuncu-ekran__perde">
+        {stage}
       </Stage>
+      <main className="oyuncu-ekran__eylem">{children}</main>
     </div>
   )
 }

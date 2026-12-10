@@ -1,6 +1,5 @@
 import type { AnswerResult, Question } from '../api/questions'
 import { ChoicePlates, type PlateState } from './ChoicePlates'
-import { Badge } from './ui/Badge'
 import { Stage } from './ui/Stage'
 
 interface QuestionCardProps {
@@ -21,7 +20,6 @@ export function QuestionCard({ question, selectedIndex, result, onSelect }: Ques
   return (
     // key: her yeni soruda perde yeniden yanar.
     <Stage as="article" key={question.id} lightUp aria-labelledby="question-text">
-      <Badge>{question.category}</Badge>
       <h2 id="question-text" className="soru__metin">
         {question.text}
       </h2>
@@ -31,6 +29,7 @@ export function QuestionCard({ question, selectedIndex, result, onSelect }: Ques
         stateOf={(i) => plateState(i, selectedIndex, result)}
         onSelect={onSelect}
       />
+      <p className="soru__kategori">Kategori: {question.category}</p>
     </Stage>
   )
 }

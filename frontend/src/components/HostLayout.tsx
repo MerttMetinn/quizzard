@@ -8,7 +8,7 @@ export interface HostPlayer {
 }
 
 interface HostLayoutProps {
-  /** Oda/paket adı; perdenin üstünde, çerçevede durur. */
+  /** Paket adı; çerçevenin üst kenarına yazılır. */
   title: string
   roomCode: string
   players: HostPlayer[]
@@ -16,34 +16,38 @@ interface HostLayoutProps {
 }
 
 /**
- * Büyük ekran (TV) düzeni: perde ekranı kaplar, tüm ölçüler ekran boyutuna göre büyür
- * (2-4 metreden okunmak için). Oyuncular perdenin altında özdeş tasvirler olarak sıralanır;
- * kimin cevapladığı tek tek değil, sıra taranarak okunur.
+ * Büyük ekran (TV) düzeni: ahşap çerçeve ekranı kaplar, perde onun içinde. Tüm ölçüler ekran
+ * boyutuna göre büyür (2-4 metreden okunmak için). Oyuncular, çerçevenin alt kenarından perdeye
+ * uzanan sopalı tasvirlerdir; cevaplayanın tasviri perdeye kalkar ve ışık alır. Kimin cevapladığı
+ * tek tek değil, sıra taranarak okunur.
  */
 export function HostLayout({ title, roomCode, players, children }: HostLayoutProps) {
   const answered = players.filter((p) => p.answered).length
   return (
     <div className="host">
-      <header className="host__ust">
-        <p className="host__baslik">{title}</p>
-        <p className="host__kod">
-          Oda kodu <strong>{roomCode}</strong>
-        </p>
-      </header>
-      <Stage as="main" lightUp className="host__perde">
-        {children}
-      </Stage>
-      <footer>
+      <div className="host__cerceve">
+        <header className="host__ust">
+          <p className="host__baslik">{title}</p>
+          <p className="host__madalyon">
+            <span className="sr-only">Oda kodu </span>
+            <strong>{roomCode}</strong>
+          </p>
+        </header>
+        <Stage as="main" lightUp className="host__perde">
+          {children}
+        </Stage>
         <ul className="host__oyuncular" aria-label={`Oyuncular: ${answered}/${players.length} cevapladı`}>
           {players.map((player) => (
             <li key={player.id} className={player.answered ? 'oyuncu oyuncu--cevapladi' : 'oyuncu'}>
               <span className="oyuncu__tasvir" aria-hidden="true" />
-              {player.name}
-              {player.answered && <span className="sr-only"> (cevapladı)</span>}
+              <span className="oyuncu__ad">
+                {player.name}
+                {player.answered && <span className="sr-only"> (cevapladı)</span>}
+              </span>
             </li>
           ))}
         </ul>
-      </footer>
+      </div>
     </div>
   )
 }

@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T12:05:09+00:00",
+  "title": "Design System: Quizzard",
+  "extensions": {
+    "colorMeta": {
+      "oda": {
+        "role": "neutral",
+        "displayName": "Oda",
+        "canonical": "oklch(17.5% 0.020 347.9)",
+        "tonalRamp": [
+          "#0e0a0c",
+          "#292326",
+          "#483f43",
+          "#695d63",
+          "#8b7e84",
+          "#aca2a7",
+          "#cfc6ca",
+          "#f2ecef"
+        ]
+      },
+      "oda-2": {
+        "role": "neutral",
+        "displayName": "Oda 2",
+        "canonical": "oklch(21.2% 0.025 352.1)",
+        "tonalRamp": [
+          "#0e0a0c",
+          "#2b2226",
+          "#4a3e43",
+          "#6c5c62",
+          "#8e7d84",
+          "#afa1a6",
+          "#d1c6ca",
+          "#f4ecef"
+        ]
+      },
+      "oda-3": {
+        "role": "neutral",
+        "displayName": "Oda 3",
+        "canonical": "oklch(25.5% 0.033 0.2)",
+        "tonalRamp": [
+          "#10090b",
+          "#2d2125",
+          "#4d3d41",
+          "#705a60",
+          "#927b81",
+          "#b39fa4",
+          "#d4c4c8",
+          "#f6ebee"
+        ]
+      },
+      "cerceve": {
+        "role": "neutral",
+        "displayName": "Ahşap Çerçeve",
+        "canonical": "oklch(27.9% 0.044 41.7)",
+        "tonalRamp": [
+          "#110906",
+          "#30211c",
+          "#513c35",
+          "#765a50",
+          "#987b70",
+          "#b89f96",
+          "#d8c4bd",
+          "#f9ebe6"
+        ]
+      },
+      "cerceve-acik": {
+        "role": "neutral",
+        "displayName": "Açık Ahşap",
+        "canonical": "oklch(37.1% 0.064 42.3)",
+        "tonalRamp": [
+          "#140804",
+          "#341f17",
+          "#573a2e",
+          "#7e5647",
+          "#a17767",
+          "#bf9c8e",
+          "#dec2b7",
+          "#feeae2"
+        ]
+      },
+      "perde": {
+        "role": "primary",
+        "displayName": "Perde Işığı",
+        "canonical": "oklch(80.1% 0.139 75.0)",
+        "tonalRamp": [
+          "#170700",
+          "#3a1d00",
+          "#613700",
+          "#8a5400",
+          "#ae7506",
+          "#ca9c58",
+          "#e7c391",
+          "#ffeac8"
+        ]
+      },
+      "perde-kenar": {
+        "role": "primary",
+        "displayName": "Yanık Perde Kenarı",
+        "canonical": "oklch(65.9% 0.139 59.0)",
+        "tonalRamp": [
+          "#1a0400",
+          "#3f1900",
+          "#683100",
+          "#944b00",
+          "#b96d26",
+          "#d59562",
+          "#f0be97",
+          "#ffe7cc"
+        ]
+      },
+      "murekkep": {
+        "role": "neutral",
+        "displayName": "Gölge Mürekkebi",
+        "canonical": "oklch(18.6% 0.021 2.9)",
+        "tonalRamp": [
+          "#0e0a0b",
+          "#2a2324",
+          "#4a3f41",
+          "#6b5d60",
+          "#8d7e81",
+          "#aea1a4",
+          "#d0c6c8",
+          "#f3ecee"
+        ]
+      },
+      "murekkep-2": {
+        "role": "neutral",
+        "displayName": "Soluk Mürekkep",
+        "canonical": "oklch(32.2% 0.053 44.1)",
+        "tonalRamp": [
+          "#120805",
+          "#312019",
+          "#543b31",
+          "#79594b",
+          "#9c796b",
+          "#bb9e91",
+          "#dbc4ba",
+          "#fbebe4"
+        ]
+      },
+      "isik": {
+        "role": "neutral",
+        "displayName": "Kandil Işığı",
+        "canonical": "oklch(92.0% 0.053 82.9)",
+        "tonalRamp": [
+          "#0f0a03",
+          "#2c2414",
+          "#4c402a",
+          "#6f5f41",
+          "#918061",
+          "#b1a38a",
+          "#d3c8b4",
+          "#f5eee0"
+        ]
+      },
+      "isik-soluk": {
+        "role": "neutral",
+        "displayName": "Soluk Işık",
+        "canonical": "oklch(74.9% 0.067 71.1)",
+        "tonalRamp": [
+          "#120902",
+          "#302210",
+          "#533d24",
+          "#775b39",
+          "#9a7c5a",
+          "#b9a084",
+          "#d9c6af",
+          "#faecdd"
+        ]
+      },
+      "kizil": {
+        "role": "secondary",
+        "displayName": "Kök Boya Kızılı",
+        "canonical": "oklch(50.1% 0.178 24.4)",
+        "tonalRamp": [
+          "#200001",
+          "#4a050a",
+          "#79181c",
+          "#aa2c2f",
+          "#d2524f",
+          "#ec827c",
+          "#ffb0a9",
+          "#ffded8"
+        ]
+      },
+      "kizil-koyu": {
+        "role": "secondary",
+        "displayName": "Koyu Kızıl",
+        "canonical": "oklch(38.4% 0.141 24.4)",
+        "tonalRamp": [
+          "#1d0202",
+          "#441111",
+          "#6f2625",
+          "#9d3d3b",
+          "#c4605b",
+          "#df8b85",
+          "#f8b6b0",
+          "#ffe1dd"
+        ]
+      },
+      "civit": {
+        "role": "tertiary",
+        "displayName": "Çivit",
+        "canonical": "oklch(39.9% 0.133 268.9)",
+        "tonalRamp": [
+          "#040920",
+          "#162249",
+          "#2d3e75",
+          "#455ca6",
+          "#657ecb",
+          "#8ca3e3",
+          "#b5c8fa",
+          "#e0eeff"
+        ]
+      },
+      "yaprak": {
+        "role": "tertiary",
+        "displayName": "Yaprak",
+        "canonical": "oklch(48.1% 0.119 142.4)",
+        "tonalRamp": [
+          "#011001",
+          "#0f2d0d",
+          "#234d20",
+          "#387034",
+          "#5a9355",
+          "#85b381",
+          "#b1d5ad",
+          "#def7db"
+        ]
+      },
+      "safran": {
+        "role": "tertiary",
+        "displayName": "Safran",
+        "canonical": "oklch(76.2% 0.138 79.0)",
+        "tonalRamp": [
+          "#160700",
+          "#381f00",
+          "#5e3900",
+          "#865600",
+          "#aa7803",
+          "#c79d58",
+          "#e4c490",
+          "#ffebc8"
+        ]
+      },
+      "odak": {
+        "role": "neutral",
+        "displayName": "Odak Işığı",
+        "canonical": "oklch(89.9% 0.106 83.8)",
+        "tonalRamp": [
+          "#130900",
+          "#322200",
+          "#553e00",
+          "#7b5c0d",
+          "#9e7d37",
+          "#bca16c",
+          "#dbc79e",
+          "#fbedd1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Sayfa ve tur sonu başlığı; Rakkas 400."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Perde üstündeki soru, boş durum başlığı."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Kart, diyalog ve editör başlıkları; skor rakamları; marka adı."
+      },
+      "body-lg": {
+        "displayName": "Body Large",
+        "purpose": "Giriş satırı, skor satırı, tasvir metni (700)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Varsayılan metin; butonlar 700."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form etiketleri, rozetler, kategori satırı, alan hataları."
+      }
+    },
+    "shadows": [
+      {
+        "name": "uzak",
+        "value": "0 1.1rem 1.6rem -0.4rem rgb(27 15 18 / 55%)",
+        "purpose": "Perdeden uzakta bekleyen tasvir; hover’daki birincil buton."
+      },
+      {
+        "name": "yakin",
+        "value": "0 0.35rem 0.6rem -0.2rem rgb(27 15 18 / 45%)",
+        "purpose": "Dinlenen birincil buton; oda kodu madalyonu."
+      },
+      {
+        "name": "bitisik",
+        "value": "0 0.05rem 0.1rem rgb(27 15 18 / 40%)",
+        "purpose": "Perdeye bastırılmış nesne: basılan buton, seçili/doğru tasvir, cevaplamış oyuncu."
+      },
+      {
+        "name": "oda-golge",
+        "value": "0 1.5rem 3rem -1rem rgb(0 0 0 / 70%)",
+        "purpose": "Perdenin ve host çerçevesinin odaya düşürdüğü gölge."
+      },
+      {
+        "name": "elde-tutulan",
+        "value": "0 1.2rem 1.6rem -0.6rem rgb(0 0 0 / 80%)",
+        "purpose": "Telefonda oyuncunun elinde bekleyen tasvirler."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-cikis",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Tüm durum geçişlerinin eğrisi."
+      },
+      {
+        "name": "sure-kisa",
+        "value": "140ms",
+        "purpose": "Buton, alan ve gezinme geçişleri."
+      },
+      {
+        "name": "sure-orta",
+        "value": "320ms",
+        "purpose": "Tasvir fiziği, paket kartının yanması, oyuncu tasviri."
+      },
+      {
+        "name": "sure-uzun",
+        "value": "700ms",
+        "purpose": "Perdenin girişte bir kez yanması (perde-yan)."
+      },
+      {
+        "name": "ters-tep",
+        "value": "620ms",
+        "purpose": "Yanlış tasvirin yana yatıp perdeden uzaklaşması; yalnızca prefers-reduced-motion: no-preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "dar",
+        "value": "40rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Birincil Buton",
+      "kind": "button",
+      "refersTo": "button-birincil",
+      "description": "Ekranın ana eylemi; kızıl, kemerli, yakın gölgeli; hover kaldırır, basmak perdeye bastırır.",
+      "html": "<button class=\"ds-btn ds-btn--birincil\">Tek başına oyna</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:2.75rem;padding:var(--s-3) var(--s-5);border:2px solid transparent;border-radius:var(--kemer);font-family:var(--font-metin);font-size:var(--fs-1);font-weight:700;line-height:1.2;cursor:pointer;box-shadow:var(--yakin);transition:transform var(--sure-kisa) var(--ease-cikis),box-shadow var(--sure-kisa) var(--ease-cikis),background-color var(--sure-kisa) var(--ease-cikis);} .ds-btn:hover{transform:translateY(-1px);box-shadow:var(--uzak);} .ds-btn:active{transform:translateY(1px);box-shadow:var(--bitisik);} .ds-btn:focus-visible{outline:3px solid var(--odak);outline-offset:3px;} .ds-btn--birincil{background:var(--kizil);color:var(--isik);} .ds-btn--birincil:hover{background:#c42d34;}"
+    },
+    {
+      "name": "İkincil Buton",
+      "kind": "button",
+      "refersTo": "button-ikincil",
+      "description": "Oda üstünde açık ahşap kenarlı, gölgesiz; perde üstünde mürekkep kenarlı.",
+      "html": "<div style=\"display:flex;gap:1rem;align-items:center;padding:1rem;background:var(--oda)\"><button class=\"ds-btn ds-btn--ikincil\">Paketlere dön</button></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:2.75rem;padding:var(--s-3) var(--s-5);border:2px solid transparent;border-radius:var(--kemer);font-family:var(--font-metin);font-size:var(--fs-1);font-weight:700;line-height:1.2;cursor:pointer;box-shadow:var(--yakin);transition:transform var(--sure-kisa) var(--ease-cikis),box-shadow var(--sure-kisa) var(--ease-cikis),background-color var(--sure-kisa) var(--ease-cikis);} .ds-btn:hover{transform:translateY(-1px);box-shadow:var(--uzak);} .ds-btn:active{transform:translateY(1px);box-shadow:var(--bitisik);} .ds-btn:focus-visible{outline:3px solid var(--odak);outline-offset:3px;} .ds-btn--ikincil{background:transparent;color:var(--isik);border-color:var(--cerceve-acik);box-shadow:none;} .ds-btn--ikincil:hover{background:var(--oda-3);box-shadow:none;}"
+    },
+    {
+      "name": "Tehlike Butonu",
+      "kind": "button",
+      "refersTo": "button-tehlike",
+      "description": "Geri alınamaz eylemler (paketi sil); kızıl kenarlı, hover’da dolar.",
+      "html": "<div style=\"padding:1rem;background:var(--oda)\"><button class=\"ds-btn ds-btn--tehlike\">Paketi sil</button></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:2.75rem;padding:var(--s-3) var(--s-5);border:2px solid transparent;border-radius:var(--kemer);font-family:var(--font-metin);font-size:var(--fs-1);font-weight:700;line-height:1.2;cursor:pointer;box-shadow:var(--yakin);transition:transform var(--sure-kisa) var(--ease-cikis),box-shadow var(--sure-kisa) var(--ease-cikis),background-color var(--sure-kisa) var(--ease-cikis);} .ds-btn:hover{transform:translateY(-1px);box-shadow:var(--uzak);} .ds-btn:active{transform:translateY(1px);box-shadow:var(--bitisik);} .ds-btn:focus-visible{outline:3px solid var(--odak);outline-offset:3px;} .ds-btn--tehlike{background:transparent;color:#ff9a8f;border-color:var(--kizil);box-shadow:none;} .ds-btn--tehlike:hover{background:var(--kizil);color:var(--isik);box-shadow:none;}"
+    },
+    {
+      "name": "Rozet",
+      "kind": "chip",
+      "refersTo": "rozet",
+      "description": "Sayılar ve kısa durumlar; perde tonu ve oda tonu.",
+      "html": "<div style=\"display:flex;gap:1rem;padding:1rem;background:var(--oda)\"><span class=\"ds-rozet\">12 soru</span><span class=\"ds-rozet ds-rozet--oda\">1240 puan</span></div>",
+      "css": ".ds-rozet{display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-3);border-radius:999px;background:var(--murekkep);color:var(--perde);font-family:var(--font-metin);font-size:var(--fs-0);font-weight:700;letter-spacing:0.02em;line-height:1.4;} .ds-rozet--oda{background:var(--oda-3);color:var(--safran);}"
+    },
+    {
+      "name": "Perde (Stage)",
+      "kind": "card",
+      "refersTo": "perde",
+      "description": "Sistemin kart bileşeni: ahşap çerçeveli ışıklı perde; metin mürekkep.",
+      "html": "<div class=\"ds-perde\"><h2 class=\"ds-soru\">Hangi padişah \"Yavuz\" lakabıyla bilinir?</h2></div>",
+      "css": ".ds-perde{position:relative;color:var(--murekkep);background:radial-gradient(90% 70% at 50% 38%,rgb(255 222 150 / 45%),rgb(255 222 150 / 0%) 70%),radial-gradient(140% 120% at 50% 50%,var(--perde) 45%,var(--perde-kenar));border:0.75rem solid var(--cerceve);border-radius:var(--kose);box-shadow:inset 0 0 0 1px rgb(27 15 18 / 25%),inset 0 0 3rem rgb(120 50 10 / 35%),var(--oda-golge);padding:var(--s-6);} .ds-soru{margin:0;font-family:var(--font-sahne);font-weight:400;font-size:var(--fs-4);line-height:1.1;letter-spacing:-0.01em;}"
+    },
+    {
+      "name": "Metin Alanı",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Perde üstünde açık kâğıt zemin, alt mürekkep çizgisi.",
+      "html": "<div class=\"ds-perde\"><label class=\"ds-field\"><span>Paket adı</span><input class=\"ds-input\" placeholder=\"Örn. 90lar dizileri\"></label></div>",
+      "css": ".ds-perde{position:relative;color:var(--murekkep);background:radial-gradient(90% 70% at 50% 38%,rgb(255 222 150 / 45%),rgb(255 222 150 / 0%) 70%),radial-gradient(140% 120% at 50% 50%,var(--perde) 45%,var(--perde-kenar));border:0.75rem solid var(--cerceve);border-radius:var(--kose);box-shadow:inset 0 0 0 1px rgb(27 15 18 / 25%),inset 0 0 3rem rgb(120 50 10 / 35%),var(--oda-golge);padding:var(--s-6);} .ds-field{display:grid;gap:var(--s-1);font-family:var(--font-metin);} .ds-field span{font-weight:700;font-size:var(--fs-0);letter-spacing:0.02em;} .ds-input{font:inherit;width:100%;min-height:2.75rem;padding:var(--s-2) var(--s-3);border:none;border-bottom:2px solid var(--murekkep);border-radius:var(--kose) var(--kose) 0 0;background:rgb(255 244 220 / 55%);color:var(--murekkep);caret-color:var(--kizil);transition:background-color var(--sure-kisa) var(--ease-cikis);} .ds-input::placeholder{color:#6b4a33;} .ds-input:hover{background:rgb(255 244 220 / 75%);} .ds-input:focus-visible{outline:3px solid var(--murekkep);outline-offset:2px;background:#fff4dc;}"
+    },
+    {
+      "name": "Üst Gezinme",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Marka ve bağlantılar; aktif bağlantı perde ışığıyla dolar.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 32 32\" width=\"32\" height=\"32\" aria-hidden=\"true\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M16 2c5.5 0 9 3.8 9 9v8.5c0 1.4-1.1 2.5-2.5 2.5h-13A2.5 2.5 0 0 1 7 19.5V11c0-5.2 3.5-9 9-9Zm0 6.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z\"/><rect x=\"15\" y=\"22\" width=\"2\" height=\"9\" rx=\"1\" fill=\"currentColor\"/></svg><span>Quizzard</span></a><nav class=\"ds-nav\"><a class=\"active\" href=\"#\">Oyna</a><a href=\"#\">Paketler</a></nav></header>",
+      "css": ".ds-topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);padding:var(--s-4) var(--s-5);background:var(--oda);} .ds-brand{display:inline-flex;align-items:center;gap:var(--s-2);color:var(--isik);font-family:var(--font-sahne);font-size:var(--fs-3);text-decoration:none;} .ds-brand svg{color:var(--perde);} .ds-nav{display:flex;gap:var(--s-1);} .ds-nav a{color:var(--isik-soluk);text-decoration:none;font-family:var(--font-metin);font-weight:700;padding:var(--s-2) var(--s-4);border-radius:var(--kemer);transition:background-color var(--sure-kisa) var(--ease-cikis),color var(--sure-kisa) var(--ease-cikis);} .ds-nav a:hover{color:var(--isik);} .ds-nav a:focus-visible{outline:3px solid var(--odak);outline-offset:3px;} .ds-nav a.active{background:var(--perde);color:var(--murekkep);}"
+    },
+    {
+      "name": "Tasvir (cevap şıkkı)",
+      "kind": "custom",
+      "refersTo": "tasvir",
+      "description": "İmza bileşen: kemerli, zımbalı deri plaka ve harfli göz; seçilen perdeye bastırılır.",
+      "html": "<div class=\"ds-perde\"><ul class=\"ds-tasvirler\"><li><button class=\"ds-tasvir \"><span class=\"ds-goz\">A</span><span>Kuyucu Murat</span></button></li><li><button class=\"ds-tasvir ds-tasvir--secili\"><span class=\"ds-goz\">B</span><span>Yavuz Sultan Selim</span></button></li><li><button class=\"ds-tasvir \"><span class=\"ds-goz\">C</span><span>Fatih Sultan Mehmet</span></button></li><li><button class=\"ds-tasvir \"><span class=\"ds-goz\">D</span><span>Kanuni Sultan Süleyman</span></button></li></ul></div>",
+      "css": ".ds-perde{position:relative;color:var(--murekkep);background:radial-gradient(90% 70% at 50% 38%,rgb(255 222 150 / 45%),rgb(255 222 150 / 0%) 70%),radial-gradient(140% 120% at 50% 50%,var(--perde) 45%,var(--perde-kenar));border:0.75rem solid var(--cerceve);border-radius:var(--kose);box-shadow:inset 0 0 0 1px rgb(27 15 18 / 25%),inset 0 0 3rem rgb(120 50 10 / 35%),var(--oda-golge);padding:var(--s-6);} .ds-tasvirler{list-style:none;padding:0;margin:0;display:grid;gap:var(--s-3);} .ds-tasvir{--goz:var(--kizil);--zimba:rgb(242 176 74 / 45%);position:relative;isolation:isolate;display:flex;align-items:center;gap:var(--s-4);width:100%;min-height:3.5rem;padding:var(--s-3) var(--s-5) var(--s-3) var(--s-3);border:none;border-radius:var(--kemer-tasvir);background:var(--murekkep);color:var(--isik);font-family:var(--font-metin);font-size:var(--fs-2);font-weight:700;text-align:left;cursor:pointer;box-shadow:var(--uzak);transition:transform var(--sure-orta) var(--ease-cikis),box-shadow var(--sure-orta) var(--ease-cikis),background-color var(--sure-orta) var(--ease-cikis);} .ds-tasvir::before{content:'';position:absolute;inset:0.4rem;z-index:-1;border:3px dotted var(--zimba);border-radius:inherit;pointer-events:none;} .ds-tasvir:hover{transform:translateY(-2px);} .ds-tasvir:active,.ds-tasvir--secili{transform:translateY(1px) scale(0.99);box-shadow:var(--bitisik);} .ds-tasvir--secili{outline:3px solid var(--murekkep);outline-offset:3px;} .ds-tasvir:focus-visible{outline:3px solid var(--odak);outline-offset:3px;} .ds-tasvir--dogru{background:var(--yaprak);box-shadow:var(--bitisik);} .ds-tasvir--yanlis{transform-origin:1.5rem 50%;background:var(--kizil-koyu);transform:rotate(4deg) translateY(8px);box-shadow:0 1.8rem 2.4rem -0.4rem rgb(27 15 18 / 60%);} .ds-goz{display:grid;place-items:center;width:2.25rem;height:2.25rem;flex-shrink:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in oklab,var(--goz) 35%,#ffe2a6),color-mix(in oklab,var(--goz) 70%,var(--perde)) 80%);color:var(--murekkep);font-family:var(--font-sahne);font-size:var(--fs-2);line-height:1;box-shadow:0 0 0 2px var(--murekkep),0 0 0 3px var(--zimba);} .ds-tasvirler li:nth-child(2) .ds-tasvir{--goz:var(--civit);} .ds-tasvirler li:nth-child(3) .ds-tasvir{--goz:var(--yaprak);} .ds-tasvirler li:nth-child(4) .ds-tasvir{--goz:var(--safran);}"
+    },
+    {
+      "name": "Tasvir sonuç durumları",
+      "kind": "custom",
+      "refersTo": "tasvir-dogru",
+      "description": "Doğru tasvir yaprak yeşilinde perdede kalır; yanlış tasvir yana yatıp uzaklaşır; diğerleri soluklaşır.",
+      "html": "<div class=\"ds-perde\"><ul class=\"ds-tasvirler\"><li><button class=\"ds-tasvir\" style=\"opacity:.4\"><span class=\"ds-goz\">A</span><span>Kuyucu Murat</span></button></li><li><button class=\"ds-tasvir ds-tasvir--dogru\"><span class=\"ds-goz\">B</span><span>Yavuz Sultan Selim</span></button></li><li><button class=\"ds-tasvir ds-tasvir--yanlis\"><span class=\"ds-goz\">C</span><span>Fatih Sultan Mehmet</span></button></li></ul></div>",
+      "css": ".ds-perde{position:relative;color:var(--murekkep);background:radial-gradient(90% 70% at 50% 38%,rgb(255 222 150 / 45%),rgb(255 222 150 / 0%) 70%),radial-gradient(140% 120% at 50% 50%,var(--perde) 45%,var(--perde-kenar));border:0.75rem solid var(--cerceve);border-radius:var(--kose);box-shadow:inset 0 0 0 1px rgb(27 15 18 / 25%),inset 0 0 3rem rgb(120 50 10 / 35%),var(--oda-golge);padding:var(--s-6);} .ds-tasvirler{list-style:none;padding:0;margin:0;display:grid;gap:var(--s-3);} .ds-tasvir{--goz:var(--kizil);--zimba:rgb(242 176 74 / 45%);position:relative;isolation:isolate;display:flex;align-items:center;gap:var(--s-4);width:100%;min-height:3.5rem;padding:var(--s-3) var(--s-5) var(--s-3) var(--s-3);border:none;border-radius:var(--kemer-tasvir);background:var(--murekkep);color:var(--isik);font-family:var(--font-metin);font-size:var(--fs-2);font-weight:700;text-align:left;cursor:pointer;box-shadow:var(--uzak);transition:transform var(--sure-orta) var(--ease-cikis),box-shadow var(--sure-orta) var(--ease-cikis),background-color var(--sure-orta) var(--ease-cikis);} .ds-tasvir::before{content:'';position:absolute;inset:0.4rem;z-index:-1;border:3px dotted var(--zimba);border-radius:inherit;pointer-events:none;} .ds-tasvir:hover{transform:translateY(-2px);} .ds-tasvir:active,.ds-tasvir--secili{transform:translateY(1px) scale(0.99);box-shadow:var(--bitisik);} .ds-tasvir--secili{outline:3px solid var(--murekkep);outline-offset:3px;} .ds-tasvir:focus-visible{outline:3px solid var(--odak);outline-offset:3px;} .ds-tasvir--dogru{background:var(--yaprak);box-shadow:var(--bitisik);} .ds-tasvir--yanlis{transform-origin:1.5rem 50%;background:var(--kizil-koyu);transform:rotate(4deg) translateY(8px);box-shadow:0 1.8rem 2.4rem -0.4rem rgb(27 15 18 / 60%);} .ds-goz{display:grid;place-items:center;width:2.25rem;height:2.25rem;flex-shrink:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in oklab,var(--goz) 35%,#ffe2a6),color-mix(in oklab,var(--goz) 70%,var(--perde)) 80%);color:var(--murekkep);font-family:var(--font-sahne);font-size:var(--fs-2);line-height:1;box-shadow:0 0 0 2px var(--murekkep),0 0 0 3px var(--zimba);} .ds-tasvirler li:nth-child(2) .ds-tasvir{--goz:var(--civit);} .ds-tasvirler li:nth-child(3) .ds-tasvir{--goz:var(--yaprak);} .ds-tasvirler li:nth-child(4) .ds-tasvir{--goz:var(--safran);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Karagöz Perdesi",
+    "overview": "**Creative North Star: \"Karagöz Perdesi\"**\n\nQuizzard, karanlık bir odada yanan tek bir Karagöz perdesidir. TV ışıklı perdedir; telefonlar, tasvirleri perdeye bastıran sopalardır. Ekranın geri kalanı oda: patlıcan-siyahı, sessiz, ahşap çerçeveli. Göz her zaman önce perdeye gider; soru orada, gölge mürekkebiyle ve anıtsal boyutta yazılır.\n\nCevaplar deri tasvirlerdir: kemerli başlı, kenarı zımbalı plakalar; her birinin içinde renkli deriyle kaplanmış, harfli bir \"göz\" vardır. Derinlik bir gölge süsü değil, perdeye uzaklığın ölçüsüdür: perdeden uzak tasvirin gölgesi geniş ve yumuşak, perdeye bastırılanınki neredeyse sıfır. Seçmek, bastırmaktır; doğru tasvir yaprak yeşilinde perdede kalır, yanlışı sopasından kayıp yana yatar (\"ters tepen büyü\").\n\nHareket dili cimridir: perde ilk göründüğünde bir kez yanar, sonra yalnızca tasvir fiziği vardır; `prefers-reduced-motion` altında hepsi kapanır. Paket editörü gibi iş yüzeyleri aynı dünyayı ölçülü kullanır: ince perde, aynı tipografi, oyun efekti yok. Ürünün reddettiği kategori varsayılanı mor gece göğü üstünde dört renkli cevap kutusudur (Kahoot görünümü).",
+    "keyCharacteristics": [
+      "Koyu oda zemini, içinde tek bir ışıklı safran perde; perde üstünde metin her zaman mürekkep rengindedir.",
+      "Derinlik = perdeye uzaklık; üç adımlı gölge sözlüğü (uzak, yakın, bitişik).",
+      "Kemerli üst köşeler: butonlar ve tasvirler deri kesimi gibi üstten yuvarlak, alttan neredeyse düz.",
+      "Her şıkkın harfli bir gözü vardır; renk tek başına anlam taşımaz.",
+      "Tek ışık yanması, sonra yalnızca fizik; azaltılmış harekette hareket yok."
+    ],
+    "rules": [
+      {
+        "name": "The Tek Perde Rule",
+        "body": "Bir ekranda tek bir yanan perde vardır ve göz önce ona gider. Perde rengi oda üzerinde geniş yüzey olarak başka yerde kullanılmaz; sönük paket kartı ancak üzerine gelinince ya da odaklanınca yanar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mürekkep Rule",
+        "body": "Perde üstündeki metin mürekkep (murekkep, murekkep-2) rengindedir; oda üstündeki metin ışık (isik, isik-soluk) rengindedir. Bir bileşen perdeye girince renkleri tersine döner (ör. ikincil buton perde üstünde mürekkep kenarlı olur).",
+        "section": "colors"
+      },
+      {
+        "name": "The Harfli Göz Rule",
+        "body": "Şık rengi tek başına anlam taşımaz; her tasvirin gözünde A–F harfi vardır ve TV'deki şıkla telefondaki butonu bu harf bağlar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sahne Harfi Rule",
+        "body": "Rakkas yalnızca başlıklarda, rakamlarda (skor, oda kodu) ve tasvir gözündeki harfte kullanılır; her zaman 400 ağırlıkta. Gövde, etiket ve buton metni Atkinson'dır.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sabit Rakam Rule",
+        "body": "`strong` ve `.sayi` içindeki rakamlar `tabular-nums` ile dizilir; skor değişirken satır kıpırdamaz.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bastır Rule",
+        "body": "Seçim ve basma, gölgeyi uzak/yakın'dan bitişik'e indirir ve nesneyi 1px aşağı iter. Hover ise nesneyi kaldırır (−1px / −2px) ve gölgeyi açar. Gölge hiçbir zaman süs olarak eklenmez.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Ters Tepen Büyü Rule",
+        "body": "Yanlış tasvir gözünün hizasındaki menteşe noktasından (`transform-origin: 1.5rem 50%`) 620ms'de yana yatar (4deg, 8px aşağı) ve gölgesi uzaklaşır. Azaltılmış harekette yalnızca son duruş gösterilir.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** perde üstündeki her metni mürekkep (murekkep / murekkep-2), oda üstündeki her metni ışık (isik / isik-soluk) renginde tutun.",
+      "**Do** derinliği yalnızca uzak / yakın / bitişik / oda gölgesi sözlüğüyle ifade edin; seçim ve basma gölgeyi bitişiğe indirir.",
+      "**Do** her cevap şıkkına harfli göz verin ve göz boyasını sabit sırayla (kızıl, çivit, yaprak, safran) dağıtın.",
+      "**Do** butonlarda ve tasvirlerde kemer köşesini (rounded.kemer, rounded.kemer-tasvir), yüzeylerde 0.5rem köşeyi kullanın.",
+      "**Do** başlık ve rakamlarda Rakkas'ı 400 ağırlıkta, diğer her şeyde Atkinson Hyperlegible Next'i kullanın.",
+      "**Do** her animasyonu `prefers-reduced-motion: no-preference` arkasına koyun; perde girişte yalnızca bir kez yanar.",
+      "**Do** host ekranındaki ölçüleri `--host-birim` ile ölçekleyin; TV 2–4 metreden okunur."
+    ],
+    "donts": [
+      "**Don't** cevapları 2x2 renkli şekilli kutular olarak dizmeyin; mor gece göğü üstünde dört renkli kutu, ürünün reddettiği Kahoot görünümüdür.",
+      "**Don't** anlamı yalnızca renge yüklemeyin; doğru/yanlış ve şık kimliği harf ve konumla da okunmalıdır.",
+      "**Don't** bir ekranda ikinci bir yanan perde açmayın ve perde rengini oda üstünde geniş zemin olarak kullanmayın.",
+      "**Don't** oda üstündeki koyu butonlara gölge eklemeyin; gölge perdeye uzaklık demektir.",
+      "**Don't** Rakkas'ı kalınlaştırmayın ya da gövde metninde kullanmayın."
+    ]
+  }
+}

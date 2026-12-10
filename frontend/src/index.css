@@ -54,6 +54,7 @@
   /* Biçim: tasvirler kemerli, deri kesimi gibi */
   --kemer: 1.6rem 1.6rem 0.5rem 0.5rem / 1.3rem 1.3rem 0.5rem 0.5rem;
   --kose: 0.5rem;
+  --kemer-tasvir: 3rem 3rem 0.6rem 0.6rem / 2.2rem 2.2rem 0.6rem 0.6rem;
 
   /* Derinlik: perdeye uzaklık */
   --uzak: 0 1.1rem 1.6rem -0.4rem rgb(27 15 18 / 55%);
@@ -173,14 +174,6 @@ html {
   to {
     filter: none;
   }
-}
-
-/* Oda yüzeyi: perde dışındaki koyu paneller */
-.oda-panel {
-  background: var(--oda-2);
-  border: 1px solid var(--oda-3);
-  border-radius: var(--kose);
-  padding: var(--s-5);
 }
 
 /* ------------------------------------------------------------------ */
@@ -338,7 +331,9 @@ button {
 
 .tasvir {
   --goz: var(--kizil);
+  --zimba: rgb(242 176 74 / 45%);
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: var(--s-4);
@@ -346,7 +341,7 @@ button {
   min-height: 3.5rem;
   padding: var(--s-3) var(--s-5) var(--s-3) var(--s-3);
   border: none;
-  border-radius: var(--kemer);
+  border-radius: var(--kemer-tasvir);
   background: var(--murekkep);
   color: var(--isik);
   font-size: var(--fs-2);
@@ -373,7 +368,19 @@ li:nth-child(4n + 4) > .tasvir {
   --goz: var(--safran);
 }
 
-/* Göz: tasvire delinmiş renkli pencere; harf, telefon ile TV arasındaki bağ. */
+/* Zımba: deri tasvirin kenarı boyunca delinmiş delikler; arkadaki ışık içinden geçer. */
+.tasvir::before {
+  content: '';
+  position: absolute;
+  inset: 0.4rem;
+  z-index: -1;
+  border: 3px dotted var(--zimba);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Göz: tasvire delinmiş, renkli deriyle kaplı pencere; perdenin ışığı içinden geçer.
+   Harf, TV'deki şıkla telefondaki butonu birbirine bağlar. */
 .tasvir__goz {
   display: grid;
   place-items: center;
@@ -381,16 +388,16 @@ li:nth-child(4n + 4) > .tasvir {
   height: 2.25rem;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--goz);
-  color: var(--isik);
+  background: radial-gradient(
+    circle at 40% 35%,
+    color-mix(in oklab, var(--goz) 35%, #ffe2a6),
+    color-mix(in oklab, var(--goz) 70%, var(--perde)) 80%
+  );
+  color: var(--murekkep);
   font-family: var(--font-sahne);
   font-size: var(--fs-2);
   line-height: 1;
-  box-shadow: inset 0 0 0 3px rgb(27 15 18 / 45%);
-}
-
-li:nth-child(4n + 4) > .tasvir .tasvir__goz {
-  color: var(--murekkep);
+  box-shadow: 0 0 0 2px var(--murekkep), 0 0 0 3px var(--zimba);
 }
 
 .tasvir:not(:disabled):hover {
@@ -418,37 +425,55 @@ li:nth-child(4n + 4) > .tasvir .tasvir__goz {
 }
 
 .tasvir--yanlis {
+  /* Göz sopanın tutturulduğu yer: tasvir oradan menteşe gibi aşağı sarkar. */
+  transform-origin: 1.5rem 50%;
   background: var(--kizil-koyu);
   box-shadow: var(--uzak);
 }
 
-/* Ters tepen büyü: yanlış tasvir sopasından kayıp yana yatar. */
+/* Ters tepen büyü: yanlış tasvir sopasından kayar, yana yatıp perdeden uzaklaşır. */
 @media (prefers-reduced-motion: no-preference) {
   .tasvir--yanlis {
-    animation: ters-tep 520ms var(--ease-cikis) both;
+    animation: ters-tep 620ms var(--ease-cikis) both;
   }
 }
 
 @keyframes ters-tep {
   0% {
     transform: none;
+    box-shadow: var(--bitisik);
   }
-  35% {
-    transform: rotate(-2.5deg) translateX(-4px);
+  30% {
+    transform: rotate(-2deg);
   }
   100% {
-    transform: rotate(1.5deg) translateY(6px);
+    transform: rotate(4deg) translateY(8px);
+    box-shadow: 0 1.8rem 2.4rem -0.4rem rgb(27 15 18 / 60%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tasvir--yanlis {
-    transform: rotate(1.5deg) translateY(6px);
+    transform: rotate(4deg) translateY(8px);
   }
 }
 
 .tasvir--soluk {
   opacity: 0.4;
+}
+
+/* Odadaki tasvirler (telefon): oyuncunun elinde, perdeden uzakta. Seçilen perdeye bastırılır ve yanar. */
+.tasvirler--oda .tasvir {
+  --zimba: rgb(242 176 74 / 35%);
+  background: var(--oda-3);
+  box-shadow: 0 1.2rem 1.6rem -0.6rem rgb(0 0 0 / 80%);
+}
+
+.tasvirler--oda .tasvir--secili {
+  background: var(--perde);
+  color: var(--murekkep);
+  outline-color: var(--perde);
+  --zimba: rgb(27 15 18 / 35%);
 }
 
 /* ------------------------------------------------------------------ */
@@ -559,23 +584,6 @@ textarea:focus-visible {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--s-3);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dialog {
-    animation: perde-in var(--sure-orta) var(--ease-cikis) both;
-  }
-}
-
-@keyframes perde-in {
-  from {
-    transform: translateY(-1.5rem);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -729,8 +737,15 @@ textarea:focus-visible {
 }
 
 .soru__metin {
-  margin: var(--s-3) 0 0;
+  margin: 0;
   font-size: var(--fs-4);
+}
+
+.soru__kategori {
+  margin: var(--s-6) 0 0;
+  font-size: var(--fs-0);
+  font-weight: 700;
+  color: var(--murekkep-2);
 }
 
 .feedback {
@@ -819,25 +834,43 @@ textarea:focus-visible {
 }
 
 .pack-card {
+  position: relative;
+  isolation: isolate;
   height: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
   padding: var(--s-5);
+  border: 0.375rem solid var(--cerceve);
+  border-radius: var(--kose);
+  background: var(--oda-2);
+  color: var(--isik);
+  transition: color var(--sure-orta) var(--ease-cikis);
 }
 
-/* Raftaki perdeler sönük durur; üzerine gelinen (ya da klavyeyle odaklanılan) yanar.
-   Dokunmatik ekranda "üzerine gelme" olmadığı için orada hepsi yanık kalır. */
-@media (hover: hover) {
-  .pack-card {
-    filter: brightness(0.78) saturate(0.85);
-    transition: filter var(--sure-orta) var(--ease-cikis);
-  }
+/* Sönük perde; kart üzerine gelinince ya da içindeki bir öğe odaklanınca yanar. */
+.pack-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(140% 120% at 50% 50%, var(--perde) 45%, var(--perde-kenar));
+  opacity: 0;
+  transition: opacity var(--sure-orta) var(--ease-cikis);
+}
 
-  .pack-card:hover,
-  .pack-card:focus-within {
-    filter: none;
-  }
+.pack-card:hover,
+.pack-card:focus-within {
+  color: var(--murekkep);
+}
+
+.pack-card:hover::before,
+.pack-card:focus-within::before {
+  opacity: 1;
+}
+
+.pack-card .rozet {
+  box-shadow: inset 0 0 0 1px var(--cerceve-acik);
 }
 
 .pack-card__title {
@@ -859,6 +892,7 @@ textarea:focus-visible {
 
 .pack-card__link {
   font-weight: 700;
+  color: inherit;
 }
 
 /* ------------------------------------------------------------------ */
@@ -926,18 +960,28 @@ textarea:focus-visible {
 }
 
 /* ------------------------------------------------------------------ */
-/* Host düzeni (TV): perde tüm ekranı kaplar, 2-4 m'den okunur          */
+/* Host düzeni (TV): çerçeve ekranı kaplar, 2-4 m'den okunur            */
 /* ------------------------------------------------------------------ */
 
 .host {
   --host-birim: min(1vw, 1.78vh);
   height: 100vh;
   min-height: 32rem;
+  padding: calc(var(--host-birim) * 1);
+  background: var(--oda);
+}
+
+/* Ahşap çerçeve: başlık üst kenarda, oda kodu madalyonda, oyuncular alt kenarda. */
+.host__cerceve {
+  height: 100%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: calc(var(--host-birim) * 1.2);
-  padding: calc(var(--host-birim) * 1.6) calc(var(--host-birim) * 2.4);
-  background: var(--oda);
+  padding: 0 calc(var(--host-birim) * 1.6);
+  background: var(--cerceve);
+  border-radius: var(--kose);
+  box-shadow:
+    inset 0 0 0 1px var(--cerceve-acik),
+    var(--oda-golge);
 }
 
 .host__ust {
@@ -945,28 +989,38 @@ textarea:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-5);
+  min-height: calc(var(--host-birim) * 5);
 }
 
 .host__baslik {
   margin: 0;
-  font-size: calc(var(--host-birim) * 2.4);
-  color: var(--isik-soluk);
-  font-family: var(--font-metin);
-  font-weight: 700;
+  font-family: var(--font-sahne);
+  font-size: calc(var(--host-birim) * 2.6);
+  line-height: 1;
+  color: var(--isik);
 }
 
-.host__kod {
-  display: grid;
-  justify-items: end;
-  font-size: calc(var(--host-birim) * 1.6);
-  color: var(--isik-soluk);
-  line-height: 1.1;
+/* Madalyon: çerçevenin sağ üst köşesine çakılı, perdenin üstüne taşar. */
+.host__madalyon {
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  margin: calc(var(--host-birim) * 1) 0 calc(var(--host-birim) * -3);
+  padding: calc(var(--host-birim) * 1) calc(var(--host-birim) * 2.6);
+  border-radius: 50%;
+  background: var(--murekkep);
+  box-shadow:
+    0 0 0 calc(var(--host-birim) * 0.35) var(--perde),
+    0 0 0 calc(var(--host-birim) * 0.7) var(--cerceve),
+    var(--yakin);
 }
 
-.host__kod strong {
+.host__madalyon strong {
+  display: block;
   font-family: var(--font-sahne);
   font-weight: 400;
   font-size: calc(var(--host-birim) * 4.4);
+  line-height: 1;
   letter-spacing: 0.08em;
   color: var(--perde);
 }
@@ -975,15 +1029,22 @@ textarea:focus-visible {
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: calc(var(--host-birim) * 1.6);
-  padding: calc(var(--host-birim) * 2.6) calc(var(--host-birim) * 4);
-  border-width: calc(var(--host-birim) * 1.4);
+  /* Alt boşluk: cevaplayan oyuncunun kalkan tasviri şıklara değmesin. */
+  padding: calc(var(--host-birim) * 2.4) calc(var(--host-birim) * 4) calc(var(--host-birim) * 4);
+  border: none;
+  border-radius: 2px;
+}
+
+.host__sayac,
+.sayac {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-weight: 700;
 }
 
 .host__sayac {
-  display: flex;
-  justify-content: space-between;
   font-size: calc(var(--host-birim) * 2);
-  font-weight: 700;
 }
 
 .host__soru {
@@ -992,7 +1053,7 @@ textarea:focus-visible {
   max-width: 28ch;
   justify-self: center;
   text-align: center;
-  font-size: calc(var(--host-birim) * 5.2);
+  font-size: calc(var(--host-birim) * 5.6);
 }
 
 .host__tasvirler {
@@ -1003,7 +1064,8 @@ textarea:focus-visible {
 }
 
 .host__tasvirler .tasvir {
-  min-height: calc(var(--host-birim) * 7.5);
+  border-radius: 42% 42% 0.6rem 0.6rem / 2.2rem 2.2rem 0.6rem 0.6rem;
+  min-height: calc(var(--host-birim) * 8);
   padding: calc(var(--host-birim) * 1) calc(var(--host-birim) * 2) calc(var(--host-birim) * 1) calc(var(--host-birim) * 1.2);
   font-size: calc(var(--host-birim) * 2.6);
   gap: calc(var(--host-birim) * 1.4);
@@ -1015,37 +1077,51 @@ textarea:focus-visible {
   font-size: calc(var(--host-birim) * 2.6);
 }
 
-/* Oyuncular: perdenin altında sopalarıyla bekleyen özdeş tasvirler. */
+/* Oyuncular: çerçevenin alt kenarından perdeye uzanan sopalı tasvirler. */
 .host__oyuncular {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 calc(var(--host-birim) * 0.8);
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: calc(var(--host-birim) * 1.4);
+  gap: calc(var(--host-birim) * 2.4);
 }
 
 .oyuncu {
   display: grid;
   justify-items: center;
-  gap: calc(var(--host-birim) * 0.6);
-  min-width: calc(var(--host-birim) * 10);
-  font-size: calc(var(--host-birim) * 1.8);
+  font-size: calc(var(--host-birim) * 1.7);
   font-weight: 700;
   color: var(--isik-soluk);
   transition: color var(--sure-orta) var(--ease-cikis);
 }
 
 .oyuncu__tasvir {
-  width: calc(var(--host-birim) * 3.6);
-  height: calc(var(--host-birim) * 4.2);
-  border-radius: 50% 50% 0.4rem 0.4rem;
+  position: relative;
+  width: calc(var(--host-birim) * 3.4);
+  height: calc(var(--host-birim) * 4);
+  margin-top: calc(var(--host-birim) * -2);
+  margin-bottom: calc(var(--host-birim) * 2.4);
+  border-radius: 50% 50% 0.3rem 0.3rem / 40% 40% 0.3rem 0.3rem;
   background: var(--oda-3);
-  box-shadow: inset 0 0 0 2px var(--cerceve-acik);
+  box-shadow: var(--uzak);
   transition:
     background-color var(--sure-orta) var(--ease-cikis),
-    transform var(--sure-orta) var(--ease-cikis);
+    transform var(--sure-orta) var(--ease-cikis),
+    box-shadow var(--sure-orta) var(--ease-cikis);
+}
+
+/* Sopa */
+.oyuncu__tasvir::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: calc(var(--host-birim) * 0.35);
+  height: calc(var(--host-birim) * 2.4);
+  translate: -50% 0;
+  border-radius: 0 0 2px 2px;
+  background: var(--cerceve-acik);
 }
 
 .oyuncu--cevapladi {
@@ -1054,7 +1130,8 @@ textarea:focus-visible {
 
 .oyuncu--cevapladi .oyuncu__tasvir {
   background: var(--perde);
-  transform: translateY(calc(var(--host-birim) * -0.8));
+  box-shadow: var(--bitisik);
+  transform: translateY(calc(var(--host-birim) * -1));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1066,9 +1143,9 @@ textarea:focus-visible {
   max-width: 30rem;
   margin: 0 auto;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   gap: var(--s-3);
-  padding: var(--s-3) var(--s-3) max(var(--s-3), env(safe-area-inset-bottom));
+  padding: var(--s-3) var(--s-3) max(var(--s-4), env(safe-area-inset-bottom));
 }
 
 .oyuncu-ekran__ust {
@@ -1076,6 +1153,7 @@ textarea:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
+  padding: 0 var(--s-2);
 }
 
 .oyuncu-ekran__ad {
@@ -1083,23 +1161,26 @@ textarea:focus-visible {
 }
 
 .oyuncu-ekran__perde {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: var(--s-5);
-  padding: var(--s-5) var(--s-4) var(--s-4);
+  padding: var(--s-4) var(--s-5) var(--s-5);
 }
 
 .oyuncu-ekran__perde h1 {
-  margin: var(--s-2) 0 0;
+  margin: var(--s-3) 0 0;
   font-size: var(--fs-3);
 }
 
 /* Şıklar ekranın altında: telefon tek elle tutulurken başparmağın uzandığı yer. */
-.oyuncu-ekran__tasvirler {
-  margin: 0;
+.oyuncu-ekran__eylem {
+  align-self: end;
+  padding: var(--s-5) var(--s-2) 0;
 }
 
-.oyuncu-ekran__tasvirler .tasvir {
+.oyuncu-ekran__eylem .tasvirler {
+  margin: 0;
+  gap: var(--s-4);
+}
+
+.oyuncu-ekran__eylem .tasvir {
   min-height: 4.5rem;
 }
 
@@ -1175,12 +1256,4 @@ textarea:focus-visible {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-.oyuncu-ekran__eylem {
-  align-self: end;
-}
-
-.oyuncu-ekran__ust {
-  padding: 0 var(--s-2);
 }
