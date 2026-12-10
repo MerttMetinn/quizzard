@@ -3,6 +3,7 @@ using Quizzard.Api.Data;
 using Quizzard.Api.Packs;
 using Quizzard.Api.Questions;
 using Quizzard.Api.Realtime;
+using Quizzard.Api.Rooms;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddQuizzardDatabase();
 builder.Services.AddQuizzardRedis();
 builder.Services.AddScoped<IQuestionBank, EfQuestionBank>();
+builder.Services.AddSingleton<RoomStore>();
 
 // Health checks:
 //  - /health/live  -> süreç ayakta mı? (hiçbir bağımlılığı kontrol etmez)
@@ -47,6 +49,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c
 
 app.MapQuestionEndpoints();
 app.MapPackEndpoints();
+app.MapRoomEndpoints();
 
 await app.RunAsync();
 
