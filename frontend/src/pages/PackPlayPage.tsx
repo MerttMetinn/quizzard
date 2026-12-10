@@ -9,6 +9,7 @@ import { Button } from '../components/ui/Button'
 import { buttonClass } from '../components/ui/buttonClass'
 import { FlameIcon } from '../components/ui/Icon'
 import { Stage } from '../components/ui/Stage'
+import { useSound } from '../sound/useSound'
 
 export function PackPlayPage() {
   const { id = '' } = useParams()
@@ -62,6 +63,7 @@ function SoloRound({ play, onReplay }: SoloRoundProps) {
   const [streak, setStreak] = useState(0)
   const [bestStreak, setBestStreak] = useState(0)
   const [answerError, setAnswerError] = useState(false)
+  const { play: playEffect } = useSound()
 
   const total = play.questions.length
   const question = play.questions[index]
@@ -69,9 +71,11 @@ function SoloRound({ play, onReplay }: SoloRoundProps) {
   async function handleSelect(choiceIndex: number) {
     setSelectedIndex(choiceIndex)
     setAnswerError(false)
+    playEffect('secim')
     try {
       const answer = await submitAnswer(question.id, choiceIndex)
       setResult(answer)
+      playEffect(answer.correct ? 'dogru' : 'yanlis')
       if (answer.correct) {
         setCorrectCount((c) => c + 1)
         const next = streak + 1
@@ -88,6 +92,7 @@ function SoloRound({ play, onReplay }: SoloRoundProps) {
   }
 
   function goNext() {
+    if (index === total - 1) playEffect('tur-sonu')
     setIndex((i) => i + 1)
     setSelectedIndex(null)
     setResult(null)

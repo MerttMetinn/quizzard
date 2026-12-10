@@ -62,3 +62,22 @@ export function EmptyStageIcon(props: IconProps) {
     </svg>
   )
 }
+
+/** Ses açık: def (tef) ve yayılan ses halkası. */
+export function SoundOnIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 9h3l5-4v14l-5-4H4z" />
+      <path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />
+    </svg>
+  )
+}
+
+export function SoundOffIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 9h3l5-4v14l-5-4H4z" />
+      <path d="M16 9.5l5 5M21 9.5l-5 5" />
+    </svg>
+  )
+}

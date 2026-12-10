@@ -664,6 +664,36 @@ textarea:focus-visible {
   color: var(--isik);
 }
 
+.ses-dugmesi {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-left: var(--s-2);
+  padding: 0;
+  border: 1px solid var(--cerceve-acik);
+  border-radius: 50%;
+  background: none;
+  color: var(--isik-soluk);
+  cursor: pointer;
+  transition:
+    background-color var(--sure-kisa) var(--ease-cikis),
+    color var(--sure-kisa) var(--ease-cikis);
+}
+
+.ses-dugmesi:hover {
+  background: var(--oda-3);
+  color: var(--isik);
+}
+
+.ses-dugmesi[aria-pressed='true'] {
+  color: var(--perde);
+}
+
+.nav {
+  align-items: center;
+}
+
 .nav a.active {
   background: var(--perde);
   color: var(--murekkep);

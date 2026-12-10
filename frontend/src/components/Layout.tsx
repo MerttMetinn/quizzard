@@ -1,7 +1,10 @@
 import { Link, NavLink, Outlet } from 'react-router'
-import { MarkIcon } from './ui/Icon'
+import { useSound } from '../sound/useSound'
+import { MarkIcon, SoundOffIcon, SoundOnIcon } from './ui/Icon'
 
 export function Layout() {
+  const { enabled, setEnabled } = useSound()
+
   return (
     <div className="shell">
       <header className="topbar">
@@ -14,6 +17,16 @@ export function Layout() {
             Oyna
           </NavLink>
           <NavLink to="/packs">Paketler</NavLink>
+          <button
+            type="button"
+            className="ses-dugmesi"
+            aria-pressed={enabled}
+            aria-label="Ses efektleri"
+            title={enabled ? 'Sesi kapat' : 'Sesi aç'}
+            onClick={() => setEnabled(!enabled)}
+          >
+            {enabled ? <SoundOnIcon className="simge" /> : <SoundOffIcon className="simge" />}
+          </button>
         </nav>
       </header>
       <main className="page">
