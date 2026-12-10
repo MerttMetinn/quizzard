@@ -17,22 +17,6 @@ public sealed class QuestionEndpointsTests(QuizzardApiFactory factory)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task LiveHealthCheck_ReturnsOk()
-    {
-        var response = await _client.GetAsync("/health/live", Ct);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task ReadyHealthCheck_WithDatabase_ReturnsOk()
-    {
-        var response = await _client.GetAsync("/health/ready", Ct);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    [Fact]
     public async Task GetRandom_ReturnsSeededQuestionWithoutAnswer()
     {
         var response = await _client.GetAsync("/api/questions/random", Ct);

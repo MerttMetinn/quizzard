@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Quizzard.Api.Data;
 using Quizzard.Api.Packs;
 using Quizzard.Api.Questions;
+using Quizzard.Api.Realtime;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,13 +16,15 @@ builder.Services.AddValidation();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddQuizzardDatabase();
+builder.Services.AddQuizzardRedis();
 builder.Services.AddScoped<IQuestionBank, EfQuestionBank>();
 
 // Health checks:
 //  - /health/live  -> süreç ayakta mı? (hiçbir bağımlılığı kontrol etmez)
-//  - /health/ready -> trafik almaya hazır mı? (DbContext üzerinden veritabanına bağlanmayı dener)
+//  - /health/ready -> trafik almaya hazır mı? (Postgres'e bağlanmayı ve Redis'e PING atmayı dener)
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<QuizzardDbContext>("postgres", tags: ["ready"]);
+    .AddDbContextCheck<QuizzardDbContext>("postgres", tags: ["ready"])
+    .AddRedisCheck("redis", tags: ["ready"]);
 
 var app = builder.Build();
 

@@ -4,14 +4,16 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Quizzard.Api.Data;
+using Quizzard.Api.Realtime;
 using Testcontainers.PostgreSql;
+using Testcontainers.Redis;
 
 [assembly: AssemblyFixture(typeof(Quizzard.Api.Tests.QuizzardApiFactory))]
 
 namespace Quizzard.Api.Tests;
 
 /// <summary>
-/// Testler için API + gerçek PostgreSQL.
+/// Testler için API + gerçek PostgreSQL ve Redis.
 /// Testcontainers, test başlarken Docker'da geçici bir Postgres konteyneri açar, testler bitince siler.
 /// AssemblyFixture sayesinde tüm test sınıfları aynı konteyneri ve aynı API örneğini paylaşır.
 /// </summary>
@@ -19,13 +21,14 @@ public sealed class QuizzardApiFactory : WebApplicationFactory<Program>, IAsyncL
 {
     // docker-compose.yml ile aynı imaj: testler üretimdekiyle aynı Postgres sürümüne karşı koşar.
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:19-alpine").Build();
+    private readonly RedisContainer _redis = new RedisBuilder("redis:8-alpine").Build();
 
     /// <summary>Testcontainers'taki Postgres'in bağlantı dizesi (ana test veritabanı).</summary>
     public string ConnectionString => _postgres.GetConnectionString();
 
     public async ValueTask InitializeAsync()
     {
-        await _postgres.StartAsync();
+        await Task.WhenAll(_postgres.StartAsync(), _redis.StartAsync());
 
         // Sunucuyu (ve dolayısıyla migration + seed'i) testler başlamadan, tek seferde oluşturuyoruz.
         // Aksi halde paralel koşan test sınıfları sunucuyu aynı anda ilk kez istediğinde
@@ -37,6 +40,7 @@ public sealed class QuizzardApiFactory : WebApplicationFactory<Program>, IAsyncL
     {
         builder.UseSetting(
             $"ConnectionStrings:{DatabaseExtensions.ConnectionStringName}", _postgres.GetConnectionString());
+        builder.UseSetting($"ConnectionStrings:{RedisExtensions.ConnectionStringName}", _redis.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", "true");
     }
 
@@ -72,5 +76,6 @@ public sealed class QuizzardApiFactory : WebApplicationFactory<Program>, IAsyncL
     {
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
+        await _redis.DisposeAsync();
     }
 }
