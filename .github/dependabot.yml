@@ -24,6 +24,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "dotnet-ef"
         update-types: ["version-update:semver-major"]
+      # SignalR'ın Redis backplane paketi 2.x'e bağlı; 3.x'e ancak o paket geçince geçilir (ADR 0003).
+      - dependency-name: "StackExchange.Redis"
+        update-types: ["version-update:semver-major"]
     groups:
       dotnet:
         patterns: ["*"]
