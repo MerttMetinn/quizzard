@@ -4,6 +4,12 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { createQueryClient } from './api/queryClient'
 import { routes } from './routes'
+import '@fontsource/rakkas/latin-400.css'
+import '@fontsource/rakkas/latin-ext-400.css'
+import '@fontsource/atkinson-hyperlegible-next/latin-400.css'
+import '@fontsource/atkinson-hyperlegible-next/latin-ext-400.css'
+import '@fontsource/atkinson-hyperlegible-next/latin-700.css'
+import '@fontsource/atkinson-hyperlegible-next/latin-ext-700.css'
 import './index.css'
 
 const queryClient = createQueryClient()

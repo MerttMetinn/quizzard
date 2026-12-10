@@ -45,7 +45,7 @@ describe('PacksPage', () => {
       'href',
       '/packs/p-1/edit',
     )
-    expect(screen.getByRole('link', { name: '+ Yeni paket' })).toHaveAttribute('href', '/packs/new')
+    expect(screen.getByRole('link', { name: 'Yeni paket' })).toHaveAttribute('href', '/packs/new')
     expect(fetchMock).toHaveBeenCalledWith('/api/packs', undefined)
   })
 

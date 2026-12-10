@@ -1,4 +1,6 @@
 import { useId } from 'react'
+import { Button } from './ui/Button'
+import { Stage } from './ui/Stage'
 
 interface ConfirmDialogProps {
   title: string
@@ -23,21 +25,20 @@ export function ConfirmDialog({
   const messageId = useId()
 
   return (
-    <div className="dialog-backdrop">
-      <div className="dialog card" role="alertdialog" aria-labelledby={titleId} aria-describedby={messageId}>
+    <div className="dialog-backdrop" onKeyDown={(e) => e.key === 'Escape' && !busy && onCancel()}>
+      <Stage className="dialog" thin role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId}>
         <h2 id={titleId}>{title}</h2>
-        <p id={messageId} className="muted">
-          {message}
-        </p>
+        <p id={messageId}>{message}</p>
         <div className="dialog__actions">
-          <button type="button" className="button-secondary" onClick={onCancel} disabled={busy}>
+          {/* Güvenli seçenek odakta başlar: yanlışlıkla Enter'a basmak bir şey silmesin. */}
+          <Button variant="ikincil" onClick={onCancel} disabled={busy} autoFocus>
             {cancelLabel}
-          </button>
-          <button type="button" className="button-danger" onClick={onConfirm} disabled={busy}>
+          </Button>
+          <Button variant="birincil" onClick={onConfirm} disabled={busy}>
             {confirmLabel}
-          </button>
+          </Button>
         </div>
-      </div>
+      </Stage>
     </div>
   )
 }

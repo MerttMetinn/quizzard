@@ -24,3 +24,9 @@
 
 # Claude Code yerel ayarları
 .claude/settings.local.json
+
+# Impeccable tasarım aracı: geçici karar sayfaları, taslaklar ve inceleme ekran görüntüleri
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/build/
