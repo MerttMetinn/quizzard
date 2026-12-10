@@ -33,7 +33,7 @@ docker compose up --build
 **Yerel geliştirme** (.NET 10 SDK ve Node 24 gerekir):
 
 ```bash
-docker compose up db -d                          # sadece Postgres
+docker compose up db redis -d                    # sadece Postgres + Redis
 cd backend && dotnet run --project src/Quizzard.Api
 cd frontend && npm ci && npm run dev             # http://localhost:5173
 ```

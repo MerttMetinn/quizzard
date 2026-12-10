@@ -2,6 +2,7 @@
 #   Web arayüzü  -> http://localhost:8080
 #   API (direkt) -> http://localhost:5080
 #   PostgreSQL   -> localhost:5432 (kullanıcı/şifre: quizzard/quizzard)
+#   Redis        -> localhost:6379 (canlı oda durumu; kalıcı değil)
 
 name: quizzard
 
@@ -23,16 +24,31 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:8-alpine
+    # Oda durumu geçicidir (ADR 0003): diske yazma yok, konteyner silinince odalar da gider.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   api:
     build:
       context: ./backend
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Quizzard: "Host=db;Port=5432;Database=quizzard;Username=quizzard;Password=quizzard"
+      ConnectionStrings__Redis: "redis:6379"
     ports:
       - "5080:8080"
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   web:

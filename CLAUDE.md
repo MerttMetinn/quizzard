@@ -29,7 +29,7 @@ backend/                 .NET 10 (LTS) çözümü — Quizzard.slnx
   Directory.Build.props  Ortak derleme ayarları (uyarılar hata sayılır)
   Directory.Packages.props  Merkezi paket sürümleri — sürümler SADECE burada
 frontend/                React 19 + Vite + TypeScript, Vitest, oxlint
-docker-compose.yml       db (Postgres) + api + web (nginx)
+docker-compose.yml       db (Postgres) + redis + api + web (nginx)
 .github/workflows/ci.yml Build, test, lint, compose smoke test
 docs/                    Yol haritası, ADR'ler (docs/adr/)
 ```
@@ -54,8 +54,8 @@ npm test           # vitest run
 npm run lint && npm run typecheck && npm run build
 
 # Tüm sistem
-docker compose up --build           # web: :8080, api: :5080, db: :5432
-docker compose up db                # sadece veritabanı (yerel geliştirme için)
+docker compose up --build           # web: :8080, api: :5080, db: :5432, redis: :6379
+docker compose up db redis          # sadece Postgres + Redis (yerel geliştirme için)
 ```
 
 ## Çalışma kuralları
