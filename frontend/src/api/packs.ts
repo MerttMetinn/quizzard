@@ -1,5 +1,6 @@
 // Backend sözleşmesi (Quizzard.Api/Packs/PackContracts.cs ile senkron tutulmalı).
 import { request, sendJson } from './http'
+import type { Question } from './questions'
 
 export interface PackSummary {
   id: string
@@ -42,6 +43,7 @@ export interface SavePackRequest {
 export const packKeys = {
   all: ['packs'] as const,
   detail: (id: string) => ['packs', id] as const,
+  play: (id: string) => ['packs', id, 'play'] as const,
 }
 
 export function fetchPacks(): Promise<PackSummary[]> {
@@ -62,4 +64,15 @@ export function updatePack(id: string, pack: SavePackRequest): Promise<PackDetai
 
 export function deletePack(id: string): Promise<void> {
   return request<void>(`/api/packs/${id}`, { method: 'DELETE' })
+}
+
+/** Tek kişilik tur: sorular karışık sırada, doğru cevaplar yok (cevap /api/questions/{id}/answer ile kontrol edilir). */
+export interface PackPlay {
+  id: string
+  title: string
+  questions: Question[]
+}
+
+export function fetchPackPlay(id: string): Promise<PackPlay> {
+  return request<PackPlay>(`/api/packs/${id}/play`)
 }

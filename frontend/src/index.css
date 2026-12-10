@@ -433,3 +433,49 @@ a:focus-visible {
   justify-content: flex-end;
   gap: 0.6rem;
 }
+
+/* Tek kişilik tur */
+
+.pack-card__play {
+  text-align: center;
+}
+
+.round-progress {
+  width: 100%;
+  max-width: 320px;
+  height: 6px;
+  margin-bottom: 0.8rem;
+  accent-color: var(--accent);
+}
+
+.round-summary {
+  text-align: center;
+}
+
+.round-summary h1 {
+  margin: 0.2rem 0 1rem;
+  font-size: 2.2rem;
+}
+
+.round-summary__score {
+  font-size: 1.6rem;
+  margin: 0 0 0.5rem;
+}
+
+.round-summary__score strong {
+  font-size: 3rem;
+  color: var(--accent);
+}
+
+.round-summary__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.round-summary__actions .button-link,
+.empty-state .button-link.button-secondary {
+  margin-top: 0;
+}

@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { Layout } from './components/Layout'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { EditPackPage, NewPackPage } from './pages/PackEditorPage'
+import { PackPlayPage } from './pages/PackPlayPage'
 import { PacksPage } from './pages/PacksPage'
 import { PlayPage } from './pages/PlayPage'
 
@@ -18,6 +19,7 @@ export const routes: RouteObject[] = [
       { path: 'packs', element: <PacksPage /> },
       { path: 'packs/new', element: <NewPackPage /> },
       { path: 'packs/:id/edit', element: <EditPackPage /> },
+      { path: 'packs/:id/play', element: <PackPlayPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -20,6 +20,7 @@ public static class PackEndpoints
 
         group.MapGet("/", List).WithName("ListPacks");
         group.MapGet("/{id:guid}", Get).WithName("GetPack");
+        group.MapGet("/{id:guid}/play", Play).WithName("PlayPack");
         group.MapPost("/", Create).WithName("CreatePack");
         group.MapPut("/{id:guid}", Update).WithName("UpdatePack");
         group.MapDelete("/{id:guid}", Delete).WithName("DeletePack");
@@ -47,6 +48,30 @@ public static class PackEndpoints
     {
         var pack = await FindWithQuestionsAsync(db, id, asNoTracking: true, cancellationToken);
         return pack is null ? TypedResults.NotFound() : TypedResults.Ok(ToDetail(pack));
+    }
+
+    /// <summary>
+    /// Tek kişilik oyun için paketin soruları, her çağrıda yeniden karıştırılmış sırayla ve doğru cevap
+    /// olmadan. Bir tur bu listeyi baştan sona oynar: aynı soru tur içinde iki kez gelmez.
+    /// Cevap kontrolü /api/questions/{id}/answer ile yapılır.
+    /// </summary>
+    internal static async Task<Results<Ok<PackPlayResponse>, NotFound>> Play(
+        Guid id,
+        QuizzardDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var pack = await FindWithQuestionsAsync(db, id, asNoTracking: true, cancellationToken);
+        if (pack is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        var questions = pack.Questions
+            .Select(q => new QuestionResponse(q.Id, q.Category, q.Text, q.Choices))
+            .ToArray();
+        Random.Shared.Shuffle(questions);
+
+        return TypedResults.Ok(new PackPlayResponse(pack.Id, pack.Title, questions));
     }
 
     internal static async Task<Created<PackDetailResponse>> Create(

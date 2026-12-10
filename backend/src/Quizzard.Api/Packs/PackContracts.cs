@@ -29,6 +29,12 @@ public sealed record PackQuestionResponse(
     IReadOnlyList<string> Choices,
     int CorrectIndex);
 
+/// <summary>Tek kişilik oyun turu: paketin soruları karışık sırayla, doğru cevaplar olmadan.</summary>
+public sealed record PackPlayResponse(
+    Guid Id,
+    string Title,
+    IReadOnlyList<QuestionResponse> Questions);
+
 /// <summary>Paket oluşturma ve güncelleme isteği. Güncellemede soru listesi bütünüyle yenisiyle değişir.</summary>
 public sealed record SavePackRequest(
     [property: Required(ErrorMessage = "Başlık zorunlu.")]
