@@ -21,19 +21,19 @@ colors:
   odak: "#ffd88a"
 typography:
   display:
-    fontFamily: "Rakkas, Atkinson Hyperlegible Next, serif"
+    fontFamily: "Rozha One, Atkinson Hyperlegible Next, serif"
     fontSize: "clamp(2.5rem, 1.6rem + 4vw, 4.5rem)"
     fontWeight: 400
     lineHeight: 1.1
     letterSpacing: "-0.01em"
   headline:
-    fontFamily: "Rakkas, Atkinson Hyperlegible Next, serif"
+    fontFamily: "Rozha One, Atkinson Hyperlegible Next, serif"
     fontSize: "clamp(2rem, 1.5rem + 2vw, 2.75rem)"
     fontWeight: 400
     lineHeight: 1.1
     letterSpacing: "-0.01em"
   title:
-    fontFamily: "Rakkas, Atkinson Hyperlegible Next, serif"
+    fontFamily: "Rozha One, Atkinson Hyperlegible Next, serif"
     fontSize: "1.6rem"
     fontWeight: 400
     lineHeight: 1.1
@@ -56,7 +56,6 @@ typography:
 rounded:
   kose: "0.5rem"
   kemer: "1.6rem 1.6rem 0.5rem 0.5rem / 1.3rem 1.3rem 0.5rem 0.5rem"
-  kemer-tasvir: "3rem 3rem 0.6rem 0.6rem / 2.2rem 2.2rem 0.6rem 0.6rem"
   hap: "999px"
   daire: "50%"
 spacing:
@@ -128,7 +127,6 @@ components:
     backgroundColor: "{colors.murekkep}"
     textColor: "{colors.isik}"
     typography: "{typography.body-lg}"
-    rounded: "{rounded.kemer-tasvir}"
     padding: "0.75rem 1.5rem 0.75rem 0.75rem"
     height: "3.5rem"
   tasvir-dogru:
@@ -170,7 +168,7 @@ components:
 
 Quizzard, karanlık bir odada yanan tek bir Karagöz perdesidir. TV ışıklı perdedir; telefonlar, tasvirleri perdeye bastıran sopalardır. Ekranın geri kalanı oda: patlıcan-siyahı, sessiz, ahşap çerçeveli. Göz her zaman önce perdeye gider; soru orada, gölge mürekkebiyle ve anıtsal boyutta yazılır.
 
-Cevaplar deri tasvirlerdir: kemerli başlı, kenarı zımbalı plakalar; her birinin içinde renkli deriyle kaplanmış, harfli bir "göz" vardır. Derinlik bir gölge süsü değil, perdeye uzaklığın ölçüsüdür: perdeden uzak tasvirin gölgesi geniş ve yumuşak, perdeye bastırılanınki neredeyse sıfır. Seçmek, bastırmaktır; doğru tasvir yaprak yeşilinde perdede kalır, yanlışı sopasından kayıp yana yatar ("ters tepen büyü").
+Cevaplar deri tasvirlerdir: sivri kemerli sol uçlu, sağ ucu eklem çentikli, zımbalı plakalar; her birinin içinde renkli deriyle kaplanmış, harfli bir "göz" vardır. Derinlik bir gölge süsü değil, perdeye uzaklığın ölçüsüdür: perdeden uzak tasvirin gölgesi geniş ve yumuşak, perdeye bastırılanınki neredeyse sıfır. Seçmek, bastırmaktır; doğru tasvir yaprak yeşilinde perdede kalır, yanlışı sopasından kayıp yana yatar ("ters tepen büyü").
 
 Hareket dili cimridir: perde ilk göründüğünde bir kez yanar, sonra yalnızca tasvir fiziği vardır; `prefers-reduced-motion` altında hepsi kapanır. Paket editörü gibi iş yüzeyleri aynı dünyayı ölçülü kullanır: ince perde, aynı tipografi, oyun efekti yok. Ürünün reddettiği kategori varsayılanı mor gece göğü üstünde dört renkli cevap kutusudur (Kahoot görünümü).
 
@@ -216,10 +214,10 @@ Tasvir gözlerinin dört boyası; sıra `li:nth-child(4n+…)` ile sabittir: kı
 
 ## Typography
 
-**Display Font:** Rakkas (yedek: Atkinson Hyperlegible Next, serif), yalnızca 400; kendi sunucumuzdan (@fontsource).
+**Display Font:** Rozha One (yedek: Atkinson Hyperlegible Next, serif), yalnızca 400; kendi sunucumuzdan (@fontsource).
 **Body Font:** Atkinson Hyperlegible Next (yedek: system-ui, sans-serif), 400 ve 700; kendi sunucumuzdan.
 
-**Character:** Rakkas, Osmanlı afişlerinin kalın, kıvrımlı sahne harfini taşır; Atkinson Hyperlegible Next ise 2–4 metreden ve telefonda okunurluğu üstlenir. Gösteri harfi sahnede, metin harfi işte.
+**Character:** Rozha One, yüksek kontrastlı ve kama serifli bir sahne harfidir; kesilmiş deri gibi keskin kenarlar taşır ve Türkçenin bütün harflerini (İ, ı, Ş, Ğ dahil) kapsar; Atkinson Hyperlegible Next ise 2–4 metreden ve telefonda okunurluğu üstlenir. Gösteri harfi sahnede, metin harfi işte.
 
 ### Hierarchy
 - **Display** (400, clamp 2.5rem–4.5rem, 1.1): Sayfa başlığı ve tur sonu başlığı. 40rem altında headline boyutuna iner.
@@ -232,7 +230,7 @@ Tasvir gözlerinin dört boyası; sıra `li:nth-child(4n+…)` ile sabittir: kı
 Host (TV) ekranında boyutlar rem değil `--host-birim: min(1vw, 1.78vh)` ile ölçeklenir: soru 5.6, oda kodu 4.4, başlık ve şıklar 2.6, sayaç 2, oyuncu adları 1.7 birim.
 
 ### Named Rules
-**The Sahne Harfi Rule.** Rakkas yalnızca başlıklarda, rakamlarda (skor, oda kodu) ve tasvir gözündeki harfte kullanılır; her zaman 400 ağırlıkta. Gövde, etiket ve buton metni Atkinson'dır.
+**The Sahne Harfi Rule.** Rozha One yalnızca başlıklarda, rakamlarda (skor, oda kodu) ve tasvir gözündeki harfte kullanılır; her zaman 400 ağırlıkta. Gövde, etiket ve buton metni Atkinson'dır.
 
 **The Sabit Rakam Rule.** `strong` ve `.sayi` içindeki rakamlar `tabular-nums` ile dizilir; skor değişirken satır kıpırdamaz.
 
@@ -266,9 +264,9 @@ Derinlik perdeye uzaklıktır. Gölgeler her zaman mürekkep tonlu (`rgb(27 15 1
 
 ## Shapes
 
-İki köşe dili vardır. **Kemer:** üstte geniş, altta dar yarıçaplı eliptik köşeler; deri tasvirin kesik başı. Butonlar ve gezinme bağlantıları küçük kemeri (kemer), cevap tasvirleri büyük kemeri (kemer-tasvir) kullanır; host ekranında tasvirler daha da yükselen bir kemere geçer. **Köşe:** perde, paket kartı ve alanlar için sade 0.5rem köşe (kose); alanlarda yalnızca üst köşeler yuvarlaktır, alt kenar mürekkep çizgisidir. Hap (rozet, ilerleme çubuğu) ve daire (simge butonu, tasvir gözü, madalyon) yardımcı biçimlerdir.
+İki köşe dili vardır. **Kemer:** üstte geniş, altta dar yarıçaplı eliptik köşeler; deri tasvirin kesik başı. Butonlar ve gezinme bağlantıları kemeri (kemer) kullanır. Cevap tasvirleri köşe değil, **deri kesimi** kullanır: `--kesim-sol` (sivri kemer) ve `--kesim-sag` (eklem çentiği) SVG maskeleri iki uca, düz bir şerit ortaya yerleşir; tasvir her genişlikte uçları bozulmadan uzar (uç genişliği `--uc`). **Köşe:** perde, paket kartı ve alanlar için sade 0.5rem köşe (kose); alanlarda yalnızca üst köşeler yuvarlaktır, alt kenar mürekkep çizgisidir. Hap (rozet, ilerleme çubuğu) ve daire (simge butonu, tasvir gözü, madalyon) yardımcı biçimlerdir.
 
-Perdenin çerçevesi kalın ahşap kenardır (0.75rem; ince perdede 0.375rem). Tasvirin kenarı boyunca, içten 0.4rem içeride 3px noktalı bir zımba çizgisi koşar; ışığın deliklerden geçtiği yer.
+Perdenin çerçevesi kalın ahşap kenardır (0.75rem; ince perdede 0.375rem). Tasvirin üst kenarında iri ve ufak zımba deliklerinden dizili bir süs, alt kenarında ince bir delik sırası vardır; delikler arkadaki ışığın rengini (`--delik`: perdede perde, odada oda) taşır. Tasvirin gölgesi `filter: drop-shadow` ile silüeti izler (`--golge-uzak` / `--golge-yakin` / `--golge-bitisik`).
 
 ## Components
 
@@ -297,13 +295,13 @@ Bağlantılar da `buttonClass()` ile aynı görünümü alabilir.
 - **Error:** Alt çizgi kızıl, zemin pembeleşir; altında koyu kızıl, 700 ağırlıkta hata satırı.
 
 ### Navigation
-- **Style:** Üst çubukta solda marka (sopalı tasvir işareti + title boyutunda Rakkas "Quizzard"), sağda bağlantılar. Bağlantılar soluk ışık renginde, 700 ağırlık, küçük kemer biçimi; hover'da ışık rengine döner; aktif bağlantı perde ışığıyla dolar ve mürekkep metin alır.
+- **Style:** Üst çubukta solda marka (sopalı tasvir işareti + title boyutunda Rozha One "Quizzard"), sağda bağlantılar. Bağlantılar soluk ışık renginde, 700 ağırlık, küçük kemer biçimi; hover'da ışık rengine döner; aktif bağlantı perde ışığıyla dolar ve mürekkep metin alır.
 
 ### Tasvir (cevap şıkkı)
-Sistemin imza bileşeni. Mürekkep deri zeminli, büyük kemerli, kenarı zımbalı tam genişlik buton; solda 2.25rem harfli göz (şık boyası ile perde ışığının radyal karışımı, mürekkep ve zımba halkası), sağda body-large 700 metin. Durumlar: bekleyen (uzak gölge), hover (−2px), seçili (bitişik gölge, +1px, %99 ölçek, 3px mürekkep dış çizgi), doğru (yaprak zemin, bitişik gölge), yanlış (koyu kızıl, ters tepen büyü), soluk (%40 opaklık). Geçişler 320ms. Telefonda (`tasvirler--oda`) bekleyen tasvir oda-3 zeminli ve elde tutulan gölgeli; seçilen perde ışığıyla dolar.
+Sistemin imza bileşeni. Mürekkep deri zeminli, deri kesimi silüetli, zımbalı tam genişlik buton; solda 2.25rem harfli göz (şık boyası ile perde ışığının radyal karışımı, mürekkep halkası), sağda body-large 700 metin. Durumlar: bekleyen (uzak gölge), hover (−2px), seçili (bitişik gölge, +1px, %99 ölçek, 3px mürekkep dış çizgi), doğru (yaprak zemin, bitişik gölge), yanlış (koyu kızıl, ters tepen büyü), soluk (%40 opaklık). Geçişler 320ms. Telefonda (`tasvirler--oda`) bekleyen tasvir oda-3 zeminli ve elde tutulan gölgeli; seçilen perde ışığıyla dolar.
 
 ### Host çerçevesi ve oyuncu sopaları
-TV düzeni: ahşap çerçeve, perdenin sağ üstüne taşan mürekkep madalyonda perde rengi oda kodu (Rakkas, 0.08em aralık, perde ve çerçeve halkalı). Alt kenarda her oyuncu, sopası üstünde kemerli bir tasvirdir; cevaplayınca perde ışığı alır, kalkar ve gölgesi bitişiğe iner.
+TV düzeni: ahşap çerçeve, perdenin sağ üstüne taşan mürekkep madalyonda perde rengi oda kodu (Rozha One, 0.08em aralık, perde ve çerçeve halkalı). Alt kenarda her oyuncu, sopası üstünde külahlı bir gölge oyunu kuklasıdır (`--kukla` SVG maskesi, delik göz); cevaplayınca perde ışığı alır, kalkar ve gölgesi bitişiğe iner.
 
 ## Do's and Don'ts
 
@@ -311,8 +309,8 @@ TV düzeni: ahşap çerçeve, perdenin sağ üstüne taşan mürekkep madalyonda
 - **Do** perde üstündeki her metni mürekkep (murekkep / murekkep-2), oda üstündeki her metni ışık (isik / isik-soluk) renginde tutun.
 - **Do** derinliği yalnızca uzak / yakın / bitişik / oda gölgesi sözlüğüyle ifade edin; seçim ve basma gölgeyi bitişiğe indirir.
 - **Do** her cevap şıkkına harfli göz verin ve göz boyasını sabit sırayla (kızıl, çivit, yaprak, safran) dağıtın.
-- **Do** butonlarda ve tasvirlerde kemer köşesini (rounded.kemer, rounded.kemer-tasvir), yüzeylerde 0.5rem köşeyi kullanın.
-- **Do** başlık ve rakamlarda Rakkas'ı 400 ağırlıkta, diğer her şeyde Atkinson Hyperlegible Next'i kullanın.
+- **Do** butonlarda kemer köşesini (rounded.kemer), cevap tasvirlerinde deri kesimi maskelerini, yüzeylerde 0.5rem köşeyi kullanın.
+- **Do** başlık ve rakamlarda Rozha One'ı 400 ağırlıkta, diğer her şeyde Atkinson Hyperlegible Next'i kullanın.
 - **Do** her animasyonu `prefers-reduced-motion: no-preference` arkasına koyun; perde girişte yalnızca bir kez yanar.
 - **Do** host ekranındaki ölçüleri `--host-birim` ile ölçekleyin; TV 2–4 metreden okunur.
 
@@ -321,12 +319,10 @@ TV düzeni: ahşap çerçeve, perdenin sağ üstüne taşan mürekkep madalyonda
 - **Don't** anlamı yalnızca renge yüklemeyin; doğru/yanlış ve şık kimliği harf ve konumla da okunmalıdır.
 - **Don't** bir ekranda ikinci bir yanan perde açmayın ve perde rengini oda üstünde geniş zemin olarak kullanmayın.
 - **Don't** oda üstündeki koyu butonlara gölge eklemeyin; gölge perdeye uzaklık demektir.
-- **Don't** Rakkas'ı kalınlaştırmayın ya da gövde metninde kullanmayın.
+- **Don't** Rozha One'ı kalınlaştırmayın ya da gövde metninde kullanmayın.
 
 ## Açık konular
 
 Bunlar sistemin hedeflediği ama yapının henüz taşımadığı biçimlerdir; yeni yüzeyler bunları örnek almamalıdır.
 
-- **Cevap tasvirleri deri kesimi gibi okunmuyor.** Plakalar CSS kemeri ve noktalı zımba çizgisinden ibaret; dikilmiş bir sekme gibi duruyor, kesilmiş deri gibi değil. Gerçek bir silüet (SVG maske ya da `clip-path`) bekleniyor.
-- **Host oyuncu figürleri tasvir silüeti değil.** Sopa üstündeki basit kemerli şekiller; kukla silüetine dönüşmeleri bekleniyor.
 - **Host ve oyuncu düzenleri yalnızca vitrinde.** `/tasarim/host` ve `/tasarim/oyuncu` dışında henüz gerçek bir oyun ekranında kullanılmıyor; ilk gerçek kullanımda ölçüler doğrulanmalı.

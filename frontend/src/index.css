@@ -32,7 +32,7 @@
   --odak: #ffd88a;
 
   /* Tipografi */
-  --font-sahne: 'Rakkas', 'Atkinson Hyperlegible Next', serif;
+  --font-sahne: 'Rozha One', 'Atkinson Hyperlegible Next', serif;
   --font-metin: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --fs-0: 0.875rem;
   --fs-1: 1rem;
@@ -54,13 +54,20 @@
   /* Biçim: tasvirler kemerli, deri kesimi gibi */
   --kemer: 1.6rem 1.6rem 0.5rem 0.5rem / 1.3rem 1.3rem 0.5rem 0.5rem;
   --kose: 0.5rem;
-  --kemer-tasvir: 3rem 3rem 0.6rem 0.6rem / 2.2rem 2.2rem 0.6rem 0.6rem;
+  /* Deri kesimi: sivri kemerli sol uç, eklem çentikli sağ uç (mask olarak). */
+  --kesim-sol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M40 0C26 0 20 10 13 24C8 34 0 42 0 50C0 58 8 66 13 76C20 90 26 100 40 100Z'/%3E%3C/svg%3E");
+  --kesim-sag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H28Q40 0 40 12V38L31 50L40 62V88Q40 100 28 100H0Z'/%3E%3C/svg%3E");
+  --kukla: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Cpath fill-rule='evenodd' d='M22 0L29 13Q32 14 30 16H28Q29.5 18 29.5 19.5L32 22L29.5 23.5Q29 28 24 29.5L25 31Q33 32 34 40L35 58H7L8 40Q9 32 17 31L18 29.5Q13.5 27.5 13.5 22Q13.5 18 15 16H12Q10 14 13 13ZM24.5 18.6A1.4 1.4 0 1 0 24.51 18.6Z'/%3E%3C/svg%3E");
 
   /* Derinlik: perdeye uzaklık */
   --uzak: 0 1.1rem 1.6rem -0.4rem rgb(27 15 18 / 55%);
   --yakin: 0 0.35rem 0.6rem -0.2rem rgb(27 15 18 / 45%);
   --bitisik: 0 0.05rem 0.1rem rgb(27 15 18 / 40%);
   --oda-golge: 0 1.5rem 3rem -1rem rgb(0 0 0 / 70%);
+  /* Aynı derinlik, silüeti izleyen gölge olarak (maskeli deri tasvirler için). */
+  --golge-uzak: drop-shadow(0 0.9rem 0.7rem rgb(27 15 18 / 50%));
+  --golge-yakin: drop-shadow(0 0.3rem 0.3rem rgb(27 15 18 / 45%));
+  --golge-bitisik: drop-shadow(0 0.05rem 0.06rem rgb(27 15 18 / 45%));
 
   /* Hareket */
   --ease-cikis: cubic-bezier(0.16, 1, 0.3, 1);
@@ -331,7 +338,9 @@ button {
 
 .tasvir {
   --goz: var(--kizil);
-  --zimba: rgb(242 176 74 / 45%);
+  --deri: var(--murekkep);
+  --delik: var(--perde);
+  --uc: 1.75rem;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -339,20 +348,19 @@ button {
   gap: var(--s-4);
   width: 100%;
   min-height: 3.5rem;
-  padding: var(--s-3) var(--s-5) var(--s-3) var(--s-3);
+  padding: var(--s-3) calc(var(--uc) + var(--s-3)) var(--s-3) calc(var(--uc) * 0.55);
   border: none;
-  border-radius: var(--kemer-tasvir);
-  background: var(--murekkep);
+  border-radius: 0.6rem;
+  background: none;
   color: var(--isik);
   font-size: var(--fs-2);
   font-weight: 700;
   text-align: left;
   cursor: pointer;
-  box-shadow: var(--uzak);
+  filter: var(--golge-uzak);
   transition:
     transform var(--sure-orta) var(--ease-cikis),
-    box-shadow var(--sure-orta) var(--ease-cikis),
-    background-color var(--sure-orta) var(--ease-cikis),
+    filter var(--sure-orta) var(--ease-cikis),
     opacity var(--sure-orta) var(--ease-cikis);
 }
 
@@ -368,15 +376,27 @@ li:nth-child(4n + 4) > .tasvir {
   --goz: var(--safran);
 }
 
-/* Zımba: deri tasvirin kenarı boyunca delinmiş delikler; arkadaki ışık içinden geçer. */
+/*
+ * Deri: tasvirin gövdesi. Silüet üç maske parçasından kurulur (iki kesik uç + orta şerit),
+ * böylece tasvir her genişlikte uçları bozulmadan uzar. Zımba delikleri üstte iri-ufak
+ * dizili bir süs, altta ince bir sıra; arkadaki ışığın rengini (--delik) taşır.
+ */
 .tasvir::before {
   content: '';
   position: absolute;
-  inset: 0.4rem;
+  inset: 0;
   z-index: -1;
-  border: 3px dotted var(--zimba);
-  border-radius: inherit;
-  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 0.6rem, var(--delik) 0 2.3px, rgb(0 0 0 / 0) 2.8px) 0 0 / 1.5rem 100% repeat-x,
+    radial-gradient(circle at 50% 0.6rem, var(--delik) 0 1.2px, rgb(0 0 0 / 0) 1.7px) 0.75rem 0 / 1.5rem 100% repeat-x,
+    radial-gradient(circle at 50% calc(100% - 0.55rem), var(--delik) 0 1.2px, rgb(0 0 0 / 0) 1.7px) 0 0 / 0.75rem 100% repeat-x,
+    var(--deri);
+  background-clip: border-box;
+  mask-image: var(--kesim-sol), var(--kesim-sag), linear-gradient(#000 0 0);
+  mask-position: left center, right center, center;
+  mask-size: var(--uc) 100%, var(--uc) 100%, calc(100% - 2 * var(--uc) + 2px) 100%;
+  mask-repeat: no-repeat;
+  transition: background-color var(--sure-orta) var(--ease-cikis);
 }
 
 /* Göz: tasvire delinmiş, renkli deriyle kaplı pencere; perdenin ışığı içinden geçer.
@@ -397,7 +417,7 @@ li:nth-child(4n + 4) > .tasvir {
   font-family: var(--font-sahne);
   font-size: var(--fs-2);
   line-height: 1;
-  box-shadow: 0 0 0 2px var(--murekkep), 0 0 0 3px var(--zimba);
+  box-shadow: 0 0 0 2px var(--murekkep);
 }
 
 .tasvir:not(:disabled):hover {
@@ -407,7 +427,7 @@ li:nth-child(4n + 4) > .tasvir {
 .tasvir:not(:disabled):active,
 .tasvir--secili {
   transform: translateY(1px) scale(0.99);
-  box-shadow: var(--bitisik);
+  filter: var(--golge-bitisik);
 }
 
 .tasvir:disabled {
@@ -420,15 +440,15 @@ li:nth-child(4n + 4) > .tasvir {
 }
 
 .tasvir--dogru {
-  background: var(--dogru);
-  box-shadow: var(--bitisik);
+  --deri: var(--dogru);
+  filter: var(--golge-bitisik);
 }
 
 .tasvir--yanlis {
   /* Göz sopanın tutturulduğu yer: tasvir oradan menteşe gibi aşağı sarkar. */
   transform-origin: 1.5rem 50%;
-  background: var(--kizil-koyu);
-  box-shadow: var(--uzak);
+  --deri: var(--kizil-koyu);
+  filter: var(--golge-uzak);
 }
 
 /* Ters tepen büyü: yanlış tasvir sopasından kayar, yana yatıp perdeden uzaklaşır. */
@@ -441,14 +461,14 @@ li:nth-child(4n + 4) > .tasvir {
 @keyframes ters-tep {
   0% {
     transform: none;
-    box-shadow: var(--bitisik);
+    filter: var(--golge-bitisik);
   }
   30% {
     transform: rotate(-2deg);
   }
   100% {
     transform: rotate(4deg) translateY(8px);
-    box-shadow: 0 1.8rem 2.4rem -0.4rem rgb(27 15 18 / 60%);
+    filter: drop-shadow(0 1.6rem 1.2rem rgb(27 15 18 / 60%));
   }
 }
 
@@ -464,16 +484,17 @@ li:nth-child(4n + 4) > .tasvir {
 
 /* Odadaki tasvirler (telefon): oyuncunun elinde, perdeden uzakta. Seçilen perdeye bastırılır ve yanar. */
 .tasvirler--oda .tasvir {
-  --zimba: rgb(242 176 74 / 35%);
-  background: var(--oda-3);
-  box-shadow: 0 1.2rem 1.6rem -0.6rem rgb(0 0 0 / 80%);
+  --deri: var(--oda-3);
+  --delik: var(--oda);
+  filter: drop-shadow(0 1rem 0.9rem rgb(0 0 0 / 80%));
 }
 
 .tasvirler--oda .tasvir--secili {
-  background: var(--perde);
+  --deri: var(--perde);
+  --delik: var(--perde-kenar);
   color: var(--murekkep);
   outline-color: var(--perde);
-  --zimba: rgb(27 15 18 / 35%);
+  filter: var(--golge-bitisik);
 }
 
 /* ------------------------------------------------------------------ */
@@ -742,7 +763,7 @@ textarea:focus-visible {
 }
 
 .soru__kategori {
-  margin: var(--s-6) 0 0;
+  margin: var(--s-7) 0 0;
   font-size: var(--fs-0);
   font-weight: 700;
   color: var(--murekkep-2);
@@ -1030,7 +1051,7 @@ textarea:focus-visible {
   grid-template-rows: auto 1fr auto;
   gap: calc(var(--host-birim) * 1.6);
   /* Alt boşluk: cevaplayan oyuncunun kalkan tasviri şıklara değmesin. */
-  padding: calc(var(--host-birim) * 2.4) calc(var(--host-birim) * 4) calc(var(--host-birim) * 4);
+  padding: calc(var(--host-birim) * 2.4) calc(var(--host-birim) * 4) calc(var(--host-birim) * 6);
   border: none;
   border-radius: 2px;
 }
@@ -1064,9 +1085,8 @@ textarea:focus-visible {
 }
 
 .host__tasvirler .tasvir {
-  border-radius: 42% 42% 0.6rem 0.6rem / 2.2rem 2.2rem 0.6rem 0.6rem;
+  --uc: calc(var(--host-birim) * 2.6);
   min-height: calc(var(--host-birim) * 8);
-  padding: calc(var(--host-birim) * 1) calc(var(--host-birim) * 2) calc(var(--host-birim) * 1) calc(var(--host-birim) * 1.2);
   font-size: calc(var(--host-birim) * 2.6);
   gap: calc(var(--host-birim) * 1.4);
 }
@@ -1096,29 +1116,36 @@ textarea:focus-visible {
   transition: color var(--sure-orta) var(--ease-cikis);
 }
 
+/* Kukla: sopasıyla bir gölge oyunu tasviri (silüet mask olarak çizilir). */
 .oyuncu__tasvir {
   position: relative;
-  width: calc(var(--host-birim) * 3.4);
-  height: calc(var(--host-birim) * 4);
-  margin-top: calc(var(--host-birim) * -2);
-  margin-bottom: calc(var(--host-birim) * 2.4);
-  border-radius: 50% 50% 0.3rem 0.3rem / 40% 40% 0.3rem 0.3rem;
-  background: var(--oda-3);
-  box-shadow: var(--uzak);
+  width: calc(var(--host-birim) * 5);
+  height: calc(var(--host-birim) * 7.5);
+  margin-top: calc(var(--host-birim) * -4.4);
+  margin-bottom: calc(var(--host-birim) * 2.2);
+  filter: var(--golge-uzak);
   transition:
-    background-color var(--sure-orta) var(--ease-cikis),
     transform var(--sure-orta) var(--ease-cikis),
-    box-shadow var(--sure-orta) var(--ease-cikis);
+    filter var(--sure-orta) var(--ease-cikis);
+}
+
+.oyuncu__tasvir::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--oda-3);
+  mask: var(--kukla) center / contain no-repeat;
+  transition: background-color var(--sure-orta) var(--ease-cikis);
 }
 
 /* Sopa */
 .oyuncu__tasvir::after {
   content: '';
   position: absolute;
-  top: 100%;
+  top: 92%;
   left: 50%;
   width: calc(var(--host-birim) * 0.35);
-  height: calc(var(--host-birim) * 2.4);
+  height: calc(var(--host-birim) * 2.6);
   translate: -50% 0;
   border-radius: 0 0 2px 2px;
   background: var(--cerceve-acik);
@@ -1129,9 +1156,12 @@ textarea:focus-visible {
 }
 
 .oyuncu--cevapladi .oyuncu__tasvir {
-  background: var(--perde);
-  box-shadow: var(--bitisik);
+  filter: var(--golge-bitisik);
   transform: translateY(calc(var(--host-birim) * -1));
+}
+
+.oyuncu--cevapladi .oyuncu__tasvir::before {
+  background: var(--perde);
 }
 
 /* ------------------------------------------------------------------ */
