@@ -104,7 +104,8 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
         await playerConnection.InvokeAsync<LobbyState>("JoinRoom", room.Code, player.PlayerToken, Ct);
 
         var kicked = NextEvent(playerConnection, nameof(IGameClient.Kicked));
-        var update = NextEvent<LobbyState>(host, nameof(IGameClient.LobbyUpdated));
+        // Katılımın yayını (Deniz'li lobi) henüz yolda olabilir; çıkarmadan sonraki, boş lobiyi bekliyoruz.
+        var update = NextEvent<LobbyState>(host, nameof(IGameClient.LobbyUpdated), l => l.Players.Count == 0);
         await host.InvokeAsync("KickPlayer", player.PlayerId, Ct);
 
         await kicked.WaitAsync(EventTimeout, Ct);
@@ -173,13 +174,21 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
         return connection;
     }
 
-    /// <summary>Olayı beklemeye eylemden ÖNCE başlanmalı; yoksa erken gelen mesaj kaçabilir.</summary>
-    private static Task<T> NextEvent<T>(HubConnection connection, string name)
+    /// <summary>
+    /// Olayı beklemeye eylemden ÖNCE başlanmalı; yoksa erken gelen mesaj kaçabilir. <paramref name="match"/>
+    /// verilirse ona uyan ilk mesaj beklenir: daha önceki bir eylemin yayını geç gelirse karışmasın.
+    /// </summary>
+    private static Task<T> NextEvent<T>(HubConnection connection, string name, Func<T, bool>? match = null)
     {
         var received = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         IDisposable? subscription = null;
         subscription = connection.On<T>(name, value =>
         {
+            if (match is not null && !match(value))
+            {
+                return;
+            }
+
             received.TrySetResult(value);
             subscription?.Dispose();
         });
