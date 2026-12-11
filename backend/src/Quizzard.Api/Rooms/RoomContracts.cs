@@ -44,3 +44,13 @@ public sealed record JoinRoomRequest(
 /// yeniden bağlanırken kendini bununla tanıtır.
 /// </summary>
 public sealed record JoinRoomResponse(Guid PlayerId, string PlayerToken, string Nickname, string RoomCode);
+
+/// <summary>Lobinin anlık durumu; hub üzerinden host'a ve oyunculara gönderilir.</summary>
+public sealed record LobbyState(
+    string Code,
+    string PackTitle,
+    string Phase,
+    int MaxPlayers,
+    IReadOnlyList<LobbyPlayer> Players);
+
+public sealed record LobbyPlayer(Guid Id, string Nickname);

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Quizzard.Api.Data;
 
@@ -40,8 +41,8 @@ public static class RoomEndpoints
                 detail: "Oda açmak için var olan bir soru paketi seçin.");
         }
 
-        var (code, hostToken) = await rooms.CreateAsync(pack.Id);
-        // Odayı okuyan bir GET henüz yok (lobi SignalR ile gelecek); bu yüzden Location başlığı boş.
+        var (code, hostToken) = await rooms.CreateAsync(pack.Id, pack.Title);
+        // Odayı okuyan bir GET yok (lobi durumu hub'dan gelir); bu yüzden Location başlığı boş.
         return TypedResults.Created(
             default(string),
             new CreateRoomResponse(code, hostToken, pack.Id, pack.Title));
@@ -50,12 +51,19 @@ public static class RoomEndpoints
     internal static async Task<Results<Created<JoinRoomResponse>, ProblemHttpResult>> Join(
         string code,
         JoinRoomRequest request,
-        RoomStore rooms)
+        RoomStore rooms,
+        IHubContext<GameHub, IGameClient> hub)
     {
         var roomCode = RoomSecrets.NormalizeCode(code);
         var nickname = request.Nickname.Trim();
 
         var result = await rooms.JoinAsync(roomCode, nickname);
+
+        // Katılım REST ile oluyor; lobideki host ve oyuncular yeni kişiyi hub üzerinden anında görür.
+        if (result.Status == JoinRoomStatus.Joined && await rooms.GetLobbyAsync(roomCode) is { } lobby)
+        {
+            await hub.Clients.Group(GameHub.RoomGroup(roomCode)).LobbyUpdated(lobby);
+        }
 
         return result.Status switch
         {
