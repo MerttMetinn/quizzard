@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
 using Quizzard.Api.Data;
 using Quizzard.Api.Packs;
 using Quizzard.Api.Questions;
 using Quizzard.Api.Realtime;
 using Quizzard.Api.Rooms;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +22,14 @@ builder.Services.AddQuizzardDatabase();
 builder.Services.AddQuizzardRedis();
 builder.Services.AddScoped<IQuestionBank, EfQuestionBank>();
 builder.Services.AddSingleton<RoomStore>();
+// SignalR + Redis backplane: backplane, uygulamanın zaten kullandığı Redis bağlantısını paylaşır.
+builder.Services.AddSignalR().AddStackExchangeRedis();
+builder.Services.AddOptions<RedisOptions>()
+    .Configure<IConnectionMultiplexer>((options, redis) =>
+    {
+        options.Configuration.ChannelPrefix = RedisChannel.Literal("quizzard");
+        options.ConnectionFactory = _ => Task.FromResult(redis);
+    });
 
 // Health checks:
 //  - /health/live  -> süreç ayakta mı? (hiçbir bağımlılığı kontrol etmez)
@@ -50,6 +60,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c
 app.MapQuestionEndpoints();
 app.MapPackEndpoints();
 app.MapRoomEndpoints();
+app.MapHub<GameHub>(GameHub.Path);
 
 await app.RunAsync();
 
