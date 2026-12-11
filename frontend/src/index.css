@@ -1304,6 +1304,22 @@ textarea:focus-visible {
   .tasvir {
     font-size: var(--fs-1);
   }
+
+  /* Dar ekranda marka üstte, bağlantılar altında tek satır: dört öğe sığsın. */
+  .topbar {
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .nav a {
+    padding: var(--s-2) var(--s-3);
+  }
 }
 
 .sr-only {
@@ -1316,4 +1332,224 @@ textarea:focus-visible {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lobi: büyük ekranda kod + QR, telefonda bekleme, katılma formu       */
+/* ------------------------------------------------------------------ */
+
+.lobi {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: calc(var(--host-birim) * 2) calc(var(--host-birim) * 5);
+}
+
+.lobi--basladi {
+  grid-template-columns: 1fr;
+  grid-template-rows: none;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.lobi__katil {
+  display: grid;
+  gap: calc(var(--host-birim) * 0.8);
+}
+
+.lobi__yonerge {
+  margin: 0;
+  font-size: calc(var(--host-birim) * 2.6);
+  font-weight: 700;
+  color: var(--murekkep-2);
+}
+
+/* Odanın öbür ucundan okunacak tek şey: kod. */
+.lobi__kod {
+  margin: 0;
+  font-family: var(--font-sahne);
+  font-size: calc(var(--host-birim) * 13);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--murekkep);
+}
+
+.lobi__link {
+  margin: 0;
+  font-size: calc(var(--host-birim) * 2.2);
+  font-weight: 700;
+  color: var(--murekkep-2);
+  overflow-wrap: anywhere;
+}
+
+.lobi__qr {
+  width: calc(var(--host-birim) * 26);
+  height: auto;
+  border-radius: calc(var(--host-birim) * 0.8);
+  box-shadow: 0 0 0 calc(var(--host-birim) * 0.6) var(--murekkep);
+}
+
+.qr__zemin {
+  fill: var(--isik);
+}
+
+.qr__kareler {
+  fill: var(--murekkep);
+}
+
+.lobi__alt {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.lobi__alt .btn {
+  font-size: calc(var(--host-birim) * 2.6);
+  padding: calc(var(--host-birim) * 1.2) calc(var(--host-birim) * 4);
+}
+
+.lobi__durum {
+  margin: 0;
+  font-size: calc(var(--host-birim) * 2.6);
+  font-weight: 700;
+}
+
+.lobi__hata {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: calc(var(--host-birim) * 2);
+  font-weight: 700;
+  color: var(--kizil-koyu);
+}
+
+/* Lobide kukla bir düğmedir: tıklayınca oyuncuyu çıkarma onayı açılır. */
+.oyuncu__dugme {
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--kose);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.oyuncu__dugme:hover .oyuncu__ad,
+.oyuncu__dugme:focus-visible .oyuncu__ad {
+  text-decoration: line-through;
+  text-decoration-color: var(--kizil);
+  text-decoration-thickness: 2px;
+}
+
+.oyuncu__dugme:focus-visible {
+  outline: 3px solid var(--odak);
+  outline-offset: 4px;
+}
+
+.oda-mesaj {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--s-5);
+  background: var(--oda);
+  color: var(--isik);
+}
+
+.oda-mesaj__perde {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 34rem;
+  justify-items: start;
+}
+
+.oda-mesaj__perde h1,
+.oda-mesaj__perde p {
+  margin: 0;
+}
+
+.oda-mesaj__yukleniyor {
+  font-size: var(--fs-3);
+  color: var(--isik-soluk);
+}
+
+/* Telefonda lobi */
+.oyuncu-lobi {
+  display: grid;
+  gap: var(--s-4);
+  padding-bottom: var(--s-5);
+}
+
+.oyuncu-lobi__baslik {
+  margin: 0;
+  font-size: var(--fs-2);
+  color: var(--isik-soluk);
+}
+
+.oyuncu-lobi__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.oyuncu-lobi__liste li {
+  padding: var(--s-2) var(--s-4);
+  border-radius: 999px;
+  background: var(--oda-3);
+  font-weight: 700;
+}
+
+.oyuncu-lobi__liste .oyuncu-lobi__ben {
+  background: var(--perde);
+  color: var(--murekkep);
+}
+
+.oyuncu-lobi__sen {
+  font-weight: 400;
+}
+
+/* Katılma formu */
+.katil {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.katil h1,
+.katil__aciklama {
+  margin: 0;
+}
+
+.katil__aciklama {
+  color: var(--isik-soluk);
+}
+
+.katil__uyari {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-left: 4px solid var(--kizil);
+  background: var(--oda-3);
+  font-weight: 700;
+}
+
+.katil__form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.katil__kod {
+  font-family: var(--font-sahne);
+  font-size: var(--fs-4);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
