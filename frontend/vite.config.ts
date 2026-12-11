@@ -12,6 +12,8 @@ export default defineConfig({
     proxy: {
       '/api': apiTarget,
       '/health': apiTarget,
+      // SignalR: WebSocket yükseltmesi de yönlendirilsin.
+      '/hubs': { target: apiTarget, ws: true },
     },
   },
   test: {

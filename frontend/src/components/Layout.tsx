@@ -17,6 +17,7 @@ export function Layout() {
             Oyna
           </NavLink>
           <NavLink to="/packs">Paketler</NavLink>
+          <NavLink to="/katil">Katıl</NavLink>
           <button
             type="button"
             className="ses-dugmesi"
