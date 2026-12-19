@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { PackSummary } from '../api/packs'
+import { HostRoomButton } from './HostRoomButton'
 import { Badge } from './ui/Badge'
 import { buttonClass } from './ui/buttonClass'
 
@@ -21,9 +22,10 @@ export function PackCard({ pack }: PackCardProps) {
           Düzenle
         </Link>
       </div>
+      <HostRoomButton packId={pack.id} packTitle={pack.title} />
       <Link
         to={`/packs/${pack.id}/play`}
-        className={buttonClass('birincil')}
+        className={buttonClass('ikincil')}
         aria-label={`${pack.title} paketiyle tek başına oyna`}
       >
         Tek başına oyna

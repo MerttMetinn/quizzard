@@ -12,6 +12,10 @@ interface HostLayoutProps {
   title: string
   roomCode: string
   players: HostPlayer[]
+  /** Oyuncu sırasının ekran okuyucu etiketi; verilmezse "X/Y cevapladı". */
+  playersLabel?: string
+  /** Verilirse her kukla bir düğmedir (lobide oyuncuyu çıkarmak için). */
+  onPlayerClick?: (player: HostPlayer) => void
   children: ReactNode
 }
 
@@ -21,7 +25,7 @@ interface HostLayoutProps {
  * uzanan sopalı tasvirlerdir; cevaplayanın tasviri perdeye kalkar ve ışık alır. Kimin cevapladığı
  * tek tek değil, sıra taranarak okunur.
  */
-export function HostLayout({ title, roomCode, players, children }: HostLayoutProps) {
+export function HostLayout({ title, roomCode, players, playersLabel, onPlayerClick, children }: HostLayoutProps) {
   const answered = players.filter((p) => p.answered).length
   return (
     <div className="host">
@@ -36,14 +40,28 @@ export function HostLayout({ title, roomCode, players, children }: HostLayoutPro
         <Stage as="main" lightUp className="host__perde">
           {children}
         </Stage>
-        <ul className="host__oyuncular" aria-label={`Oyuncular: ${answered}/${players.length} cevapladı`}>
+        <ul className="host__oyuncular" aria-label={playersLabel ?? `Oyuncular: ${answered}/${players.length} cevapladı`}>
           {players.map((player) => (
             <li key={player.id} className={player.answered ? 'oyuncu oyuncu--cevapladi' : 'oyuncu'}>
-              <span className="oyuncu__tasvir" aria-hidden="true" />
-              <span className="oyuncu__ad">
-                {player.name}
-                {player.answered && <span className="sr-only"> (cevapladı)</span>}
-              </span>
+              {onPlayerClick ? (
+                <button
+                  type="button"
+                  className="oyuncu__dugme"
+                  aria-label={`${player.name} adlı oyuncuyu çıkar`}
+                  onClick={() => onPlayerClick(player)}
+                >
+                  <span className="oyuncu__tasvir" aria-hidden="true" />
+                  <span className="oyuncu__ad">{player.name}</span>
+                </button>
+              ) : (
+                <>
+                  <span className="oyuncu__tasvir" aria-hidden="true" />
+                  <span className="oyuncu__ad">
+                    {player.name}
+                    {player.answered && <span className="sr-only"> (cevapladı)</span>}
+                  </span>
+                </>
+              )}
             </li>
           ))}
         </ul>
