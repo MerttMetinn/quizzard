@@ -26,14 +26,6 @@ public enum RoomRole
 /// <summary>Token'ı doğrulanmış bağlantının kim olduğu: hangi odanın host'u ya da hangi oyuncusu.</summary>
 public sealed record RoomIdentity(string Code, RoomRole Role, Guid? PlayerId = null);
 
-public enum StartGameStatus
-{
-    Started,
-    RoomNotFound,
-    AlreadyStarted,
-    NoPlayers,
-}
-
 /// <summary>Redis'te saklanan oyuncu kaydı. Token'ın kendisi değil, hash'i tutulur.</summary>
 internal sealed record StoredPlayer(string Nickname, string TokenHash, DateTimeOffset JoinedAt);
 
@@ -53,7 +45,6 @@ public sealed class RoomStore(IConnectionMultiplexer redis, TimeProvider clock)
     public static readonly TimeSpan IdleTtl = TimeSpan.FromMinutes(30);
     public const int MaxPlayers = 10;
     public const string LobbyPhase = "lobby";
-    public const string PlayingPhase = "playing";
 
     private const int MaxCodeAttempts = 5;
 
@@ -223,34 +214,6 @@ public sealed class RoomStore(IConnectionMultiplexer redis, TimeProvider clock)
         _ = transaction.HashDeleteAsync(PlayersKey(code), playerId.ToString());
         _ = transaction.HashDeleteAsync(NicknamesKey(code), NicknameKey(player.Nickname));
         return await transaction.ExecuteAsync();
-    }
-
-    /// <summary>Lobideki odayı oyuna geçirir; en az bir oyuncu gerekir. Sonrasında kimse katılamaz.</summary>
-    public async Task<StartGameStatus> StartAsync(string code)
-    {
-        var db = redis.GetDatabase();
-        var transaction = db.CreateTransaction();
-        transaction.AddCondition(Condition.HashEqual(RoomKey(code), "phase", LobbyPhase));
-        transaction.AddCondition(Condition.HashLengthGreaterThan(PlayersKey(code), 0));
-        _ = transaction.HashSetAsync(RoomKey(code), "phase", PlayingPhase);
-        foreach (var key in new[] { RoomKey(code), PlayersKey(code), NicknamesKey(code) })
-        {
-            _ = transaction.KeyExpireAsync(key, IdleTtl);
-        }
-
-        if (await transaction.ExecuteAsync())
-        {
-            return StartGameStatus.Started;
-        }
-
-        // Koşul tutmadı: nedenini kullanıcıya doğru söyleyebilmek için bakıyoruz.
-        var phase = (string?)await db.HashGetAsync(RoomKey(code), "phase");
-        return phase switch
-        {
-            null => StartGameStatus.RoomNotFound,
-            LobbyPhase => StartGameStatus.NoPlayers,
-            _ => StartGameStatus.AlreadyStarted,
-        };
     }
 
     // Sabit sürede karşılaştırma: eşleşmeyen ilk karaktere kadar geçen süre bir ipucu vermesin.

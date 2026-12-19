@@ -55,3 +55,6 @@ hesap olmadan oyuncuların kim olduğunun nasıl bilineceği ve oyun saatinin sa
   `room:{KOD}:players` ve `room:{KOD}:nicknames` hash'lerinden oluşur; süslü parantez Redis Cluster'da üçünü
   aynı düğümde tutar. Üçü de 30 dakika hareketsizlikten sonra silinir (TTL, her katılımda yenilenir).
   Katılım kontrolleri atomik olsun diye tek bir Lua betiğinde çalışır. Oda en fazla 10 oyuncu alır.
+- Oyun durumu #29'da aynı düzene eklendi (ayrıntı: `Game/GameStore.cs`): `room:{KOD}:questions` (list),
+  `:answers` ve `:scores` (hash); aşama ve soru saati oda hash'inde. Aşama geçişleri koşullu transaction,
+  cevap kaydı Lua betiği. Soru zamanlayıcısı `TimeProvider.CreateTimer` ile API içinde (karar 6).

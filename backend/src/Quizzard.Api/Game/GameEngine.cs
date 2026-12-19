@@ -1,0 +1,254 @@
+using System.Collections.Concurrent;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using Quizzard.Api.Data;
+using Quizzard.Api.Rooms;
+
+namespace Quizzard.Api.Game;
+
+/// <summary>
+/// Oyunun durum makinesi: Lobi → Soru → Cevap gösterimi → Ara skor → … → Podyum.
+/// Soru aşaması sunucu zamanlayıcısıyla (ya da herkes cevaplayınca) biter; sonraki adımları host ilerletir.
+/// Durum Redis'te (<see cref="GameStore"/>); burada yalnızca o soruya ait zamanlayıcı bellekte tutulur.
+/// Bu yüzden zamanlayıcı tek API instance'ı varsayar (ADR 0003, karar 6).
+/// </summary>
+public sealed class GameEngine(
+    RoomStore rooms,
+    GameStore games,
+    IHubContext<GameHub, IGameClient> hub,
+    TimeProvider clock,
+    IServiceScopeFactory scopes,
+    ILogger<GameEngine> logger) : IDisposable
+{
+    private readonly ConcurrentDictionary<string, ITimer> _timers = new();
+
+    public async Task StartAsync(string code)
+    {
+        var state = await games.GetStateAsync(code) ?? throw new HubException("Oda bulunamadı.");
+        if (state.Phase != GamePhase.Lobby)
+        {
+            throw new HubException("Oyun zaten başladı.");
+        }
+
+        var questions = await LoadQuestionsAsync(state.PackId);
+        var startedAt = clock.GetUtcNow();
+        var endsAt = startedAt + GameRules.QuestionDuration;
+
+        switch (await games.StartAsync(code, questions, startedAt, endsAt))
+        {
+            case StartGameStatus.NoPlayers:
+                throw new HubException("Başlatmak için en az bir oyuncu gerekli.");
+            case StartGameStatus.AlreadyStarted:
+                throw new HubException("Oyun zaten başladı.");
+        }
+
+        if (await rooms.GetLobbyAsync(code) is { } lobby)
+        {
+            await Room(code).LobbyUpdated(lobby);
+        }
+
+        await AnnounceQuestionAsync(code, 0, questions[0], questions.Count, startedAt, endsAt);
+    }
+
+    public async Task SubmitAnswerAsync(string code, Guid playerId, int questionIndex, int choice)
+    {
+        var state = await games.GetStateAsync(code);
+        if (state is null || state.Phase != GamePhase.Question || state.QuestionIndex != questionIndex)
+        {
+            throw new HubException("Bu soru için cevap kabul edilmiyor.");
+        }
+
+        var question = await games.GetQuestionAsync(code, questionIndex)
+            ?? throw new HubException("Bu soru için cevap kabul edilmiyor.");
+        if (choice < 0 || choice >= question.Choices.Count)
+        {
+            throw new HubException("Geçersiz şık.");
+        }
+
+        // Süre, cevabın sunucuya ulaştığı andan ölçülür.
+        var now = clock.GetUtcNow();
+        var correct = choice == question.CorrectIndex;
+        var points = GameRules.Points(correct, now - state.StartedAt, GameRules.QuestionDuration);
+
+        var result = await games.SubmitAnswerAsync(code, questionIndex, playerId, new StoredAnswer(choice, points), now);
+        switch (result.Status)
+        {
+            case SubmitAnswerStatus.NotAccepting:
+                throw new HubException("Bu soru için cevap kabul edilmiyor.");
+            case SubmitAnswerStatus.TimeUp:
+                throw new HubException("Süre doldu.");
+            case SubmitAnswerStatus.NotAPlayer:
+                throw new HubException("Bu odada oyuncu değilsin.");
+            case SubmitAnswerStatus.AlreadyAnswered:
+                throw new HubException("Bu soruyu zaten cevapladın.");
+        }
+
+        await Room(code).AnswerProgress(new AnswerProgress(questionIndex, result.Answered, result.Players));
+        if (result.Answered >= result.Players)
+        {
+            await EndQuestionAsync(code, questionIndex);
+        }
+    }
+
+    /// <summary>Host'un "Sonraki" düğmesi: o anki aşamadan bir sonrakine.</summary>
+    public async Task NextAsync(string code)
+    {
+        var state = await games.GetStateAsync(code) ?? throw new HubException("Oda bulunamadı.");
+        var index = state.QuestionIndex;
+
+        switch (state.Phase)
+        {
+            case GamePhase.Lobby:
+                throw new HubException("Önce oyunu başlat.");
+
+            case GamePhase.Question:
+                // Süreyi beklemeden cevabı göster (ör. biri telefonunu bıraktıysa).
+                await EndQuestionAsync(code, index);
+                break;
+
+            case GamePhase.Reveal:
+                var isFinal = index + 1 >= state.QuestionCount;
+                if (await games.TransitionAsync(code, GamePhase.Reveal, index, isFinal ? GamePhase.Podium : GamePhase.Scoreboard))
+                {
+                    await Room(code).ScoreboardShown(await BuildScoreboardAsync(code, index, state.QuestionCount, isFinal));
+                }
+
+                break;
+
+            case GamePhase.Scoreboard:
+                var next = index + 1;
+                var question = await games.GetQuestionAsync(code, next) ?? throw new HubException("Soru bulunamadı.");
+                var startedAt = clock.GetUtcNow();
+                var endsAt = startedAt + GameRules.QuestionDuration;
+                if (await games.StartQuestionAsync(code, next, startedAt, endsAt))
+                {
+                    await AnnounceQuestionAsync(code, next, question, state.QuestionCount, startedAt, endsAt);
+                }
+
+                break;
+
+            default:
+                throw new HubException("Oyun bitti.");
+        }
+    }
+
+    /// <summary>
+    /// Soruyu kapatıp cevabı gösterir. Zamanlayıcı, son cevap ve host aynı anda tetikleyebilir;
+    /// koşullu geçiş sayesinde yalnızca biri işler, diğerleri <c>false</c> alır.
+    /// </summary>
+    public async Task<bool> EndQuestionAsync(string code, int index)
+    {
+        if (!await games.TransitionAsync(code, GamePhase.Question, index, GamePhase.Reveal))
+        {
+            return false;
+        }
+
+        CancelTimer(code);
+
+        var question = (await games.GetQuestionAsync(code, index))!;
+        var answers = await games.GetAnswersAsync(code, index);
+        var scores = await games.GetScoresAsync(code);
+        var players = (await rooms.GetLobbyAsync(code))?.Players ?? [];
+
+        var distribution = new int[question.Choices.Count];
+        foreach (var answer in answers.Values)
+        {
+            distribution[answer.Choice]++;
+        }
+
+        var results = players
+            .Select(p => answers.TryGetValue(p.Id, out var a)
+                ? new PlayerResult(p.Id, a.Choice, a.Choice == question.CorrectIndex, a.Points, scores.GetValueOrDefault(p.Id))
+                : new PlayerResult(p.Id, null, false, 0, scores.GetValueOrDefault(p.Id)))
+            .ToList();
+
+        await Room(code).QuestionRevealed(new RevealView(index, question.CorrectIndex, distribution, results));
+        return true;
+    }
+
+    public void Dispose()
+    {
+        foreach (var timer in _timers.Values)
+        {
+            timer.Dispose();
+        }
+    }
+
+    private async Task AnnounceQuestionAsync(
+        string code, int index, StoredQuestion question, int total, DateTimeOffset startedAt, DateTimeOffset endsAt)
+    {
+        ScheduleTimer(code, index, endsAt - clock.GetUtcNow());
+        await Room(code).QuestionStarted(new QuestionView(
+            index, total, question.Category, question.Text, question.Choices, startedAt, endsAt, clock.GetUtcNow()));
+    }
+
+    private async Task<ScoreboardView> BuildScoreboardAsync(string code, int index, int total, bool isFinal)
+    {
+        var scores = await games.GetScoresAsync(code);
+        var players = (await rooms.GetLobbyAsync(code))?.Players ?? [];
+
+        // Lobi listesi katılım sırasında; puanı eşit olanlar bu sırayı korur ve aynı dereceyi alır (1, 1, 3).
+        var ordered = players
+            .Select(p => (Player: p, Score: scores.GetValueOrDefault(p.Id)))
+            .OrderByDescending(x => x.Score)
+            .ToList();
+        var standings = ordered
+            .Select(x => new Standing(x.Player.Id, x.Player.Nickname, x.Score, 1 + ordered.Count(o => o.Score > x.Score)))
+            .ToList();
+
+        return new ScoreboardView(index, total, isFinal, standings);
+    }
+
+    private async Task<List<StoredQuestion>> LoadQuestionsAsync(Guid packId)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<QuizzardDbContext>();
+        var questions = await db.Questions
+            .AsNoTracking()
+            .Where(q => q.PackId == packId)
+            .Select(q => new StoredQuestion(q.Id, q.Category, q.Text, q.Choices, q.CorrectIndex))
+            .ToArrayAsync();
+
+        if (questions.Length == 0)
+        {
+            throw new HubException("Pakette soru yok.");
+        }
+
+        Random.Shared.Shuffle(questions);
+        return [.. questions.Take(GameRules.QuestionsPerGame)];
+    }
+
+    private void ScheduleTimer(string code, int index, TimeSpan dueTime)
+    {
+        // TimeProvider'ın zamanlayıcısı: testlerde FakeTimeProvider ile saat ileri sarılınca tetiklenir.
+        var timer = clock.CreateTimer(_ => OnTimer(code, index), null, dueTime, Timeout.InfiniteTimeSpan);
+        _timers.AddOrUpdate(code, timer, (_, previous) =>
+        {
+            previous.Dispose();
+            return timer;
+        });
+    }
+
+    private void CancelTimer(string code)
+    {
+        if (_timers.TryRemove(code, out var timer))
+        {
+            timer.Dispose();
+        }
+    }
+
+    private void OnTimer(string code, int index) =>
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await EndQuestionAsync(code, index);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Room {Code}: question {Index} could not be closed when time ran out.", code, index);
+            }
+        });
+
+    private IGameClient Room(string code) => hub.Clients.Group(GameHub.RoomGroup(code));
+}

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR;
+using Quizzard.Api.Game;
 
 namespace Quizzard.Api.Rooms;
 
@@ -11,8 +12,17 @@ public interface IGameClient
     /// <summary>Bu oyuncu host tarafından lobiden çıkarıldı; token'ı artık geçersiz.</summary>
     Task Kicked();
 
-    /// <summary>Host oyunu başlattı.</summary>
-    Task GameStarted();
+    /// <summary>Yeni soru başladı (doğru cevap olmadan).</summary>
+    Task QuestionStarted(QuestionView question);
+
+    /// <summary>Biri cevapladı: kaç kişinin cevapladığı.</summary>
+    Task AnswerProgress(AnswerProgress progress);
+
+    /// <summary>Soru kapandı: doğru şık, dağılım ve herkesin sonucu.</summary>
+    Task QuestionRevealed(RevealView reveal);
+
+    /// <summary>Ara skor tablosu ya da (son sorudan sonra) podyum.</summary>
+    Task ScoreboardShown(ScoreboardView scoreboard);
 }
 
 /// <summary>
@@ -20,7 +30,7 @@ public interface IGameClient
 /// token'ı gönderir; doğrulanınca odanın group'una eklenir ve kimliği bu bağlantı boyunca hatırlanır.
 /// Kimliği doğrulanmamış bir bağlantı başka hiçbir metodu kullanamaz.
 /// </summary>
-public sealed class GameHub(RoomStore rooms) : Hub<IGameClient>
+public sealed class GameHub(RoomStore rooms, GameEngine game) : Hub<IGameClient>
 {
     public const string Path = "/hubs/game";
 
@@ -61,24 +71,25 @@ public sealed class GameHub(RoomStore rooms) : Hub<IGameClient>
         await BroadcastLobbyAsync(host.Code);
     }
 
-    public async Task StartGame()
+    public Task StartGame() => game.StartAsync(RequireHost().Code);
+
+    /// <summary>Host: bir sonraki aşamaya geç (cevabı göster, skorlar, sonraki soru, podyum).</summary>
+    public Task NextStep() => game.NextAsync(RequireHost().Code);
+
+    /// <summary>
+    /// Oyuncu: şu anki soruya cevap. Soru numarası, önceki sorunun geç kalan cevabı yeni soruya
+    /// sayılmasın diye gönderilir. Her soruda tek hak; süre dışındaki cevap reddedilir.
+    /// </summary>
+    public Task SubmitAnswer(int questionIndex, int choiceIndex)
     {
-        var host = RequireHost();
-        var status = await rooms.StartAsync(host.Code);
-        switch (status)
-        {
-            case StartGameStatus.Started:
-                await Clients.Group(RoomGroup(host.Code)).GameStarted();
-                await BroadcastLobbyAsync(host.Code);
-                break;
-            case StartGameStatus.NoPlayers:
-                throw new HubException("Başlatmak için en az bir oyuncu gerekli.");
-            case StartGameStatus.AlreadyStarted:
-                throw new HubException("Oyun zaten başladı.");
-            default:
-                throw new HubException("Oda bulunamadı.");
-        }
+        var player = RequirePlayer();
+        return game.SubmitAnswerAsync(player.Code, player.PlayerId!.Value, questionIndex, choiceIndex);
     }
+
+    private RoomIdentity RequirePlayer() =>
+        Context.Items.TryGetValue(IdentityKey, out var value) && value is RoomIdentity { Role: RoomRole.Player } player
+            ? player
+            : throw new HubException("Bu işlemi yalnızca oyuncular yapabilir.");
 
     private RoomIdentity RequireHost() =>
         Context.Items.TryGetValue(IdentityKey, out var value) && value is RoomIdentity { Role: RoomRole.Host } host
