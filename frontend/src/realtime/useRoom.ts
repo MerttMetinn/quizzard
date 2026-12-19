@@ -22,6 +22,8 @@ interface RoomHandlers {
   onKicked?: () => void
   /** Sunucudan yeni bir oyun aşaması geldi (ör. ses çalmak için). */
   onGameEvent?: (view: GameView) => void
+  /** Oyun bitti, host "Tekrar oyna" dedi: oda yeniden lobide. */
+  onBackToLobby?: () => void
 }
 
 /**
@@ -38,6 +40,7 @@ export function useRoom(session: RoomSession | null, handlers: RoomHandlers = {}
   // Effect'i yeniden kurmadan her zaman en güncel handler'ı çağırır.
   const handleKicked = useEffectEvent(() => handlers.onKicked?.())
   const handleGameEvent = useEffectEvent((view: GameView) => handlers.onGameEvent?.(view))
+  const handleBackToLobby = useEffectEvent(() => handlers.onBackToLobby?.())
 
   const code = session?.code
   const token = session?.token
@@ -64,7 +67,16 @@ export function useRoom(session: RoomSession | null, handlers: RoomHandlers = {}
         setStatus('ready')
       })
 
-    connection.on('LobbyUpdated', (state: LobbyState) => active && setLobby(state))
+    connection.on('LobbyUpdated', (state: LobbyState) => {
+      if (!active) return
+      setLobby(state)
+      // Yeni tur: önceki oyunun ekranı kapanır.
+      if (state.phase === 'lobby' && view !== null) {
+        view = null
+        setGame(null)
+        handleBackToLobby()
+      }
+    })
     connection.on('Kicked', () => active && handleKicked())
     connection.on('QuestionStarted', (question: QuestionView) => {
       if (!active) return
@@ -120,10 +132,11 @@ export function useRoom(session: RoomSession | null, handlers: RoomHandlers = {}
   const kick = useCallback((playerId: string) => invoke('KickPlayer', playerId), [invoke])
   const start = useCallback(() => invoke('StartGame'), [invoke])
   const next = useCallback(() => invoke('NextStep'), [invoke])
+  const playAgain = useCallback((packId: string | null) => invoke('PlayAgain', packId), [invoke])
   const answer = useCallback(
     (questionIndex: number, choiceIndex: number) => invoke('SubmitAnswer', questionIndex, choiceIndex),
     [invoke],
   )
 
-  return { lobby, game, status, error, kick, start, next, answer }
+  return { lobby, game, status, error, kick, start, next, answer, playAgain }
 }

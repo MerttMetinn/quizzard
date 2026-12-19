@@ -146,6 +146,29 @@ public sealed class GameStore(IConnectionMultiplexer redis)
         return await transaction.ExecuteAsync();
     }
 
+    /// <summary>Podyumdan lobiye: oyunun bütün izleri silinir, oyuncular kalır. Aşama podyum değilse false.</summary>
+    public async Task<bool> ResetToLobbyAsync(string code, int questionCount, Guid packId, string packTitle)
+    {
+        RedisValue[] gameFields =
+        [
+            "questionIndex", "questionCount", "questionStartedAt", "questionEndsAt",
+            .. Enumerable.Range(0, questionCount).Select(i => (RedisValue)$"answered:{i}"),
+        ];
+
+        var transaction = redis.GetDatabase().CreateTransaction();
+        transaction.AddCondition(Condition.HashEqual(RoomStore.RoomKey(code), "phase", GamePhase.Podium));
+        _ = transaction.KeyDeleteAsync([QuestionsKey(code), AnswersKey(code), ScoresKey(code)]);
+        _ = transaction.HashDeleteAsync(RoomStore.RoomKey(code), gameFields);
+        _ = transaction.HashSetAsync(RoomStore.RoomKey(code),
+        [
+            new HashEntry("phase", GamePhase.Lobby),
+            new HashEntry("packId", packId.ToString()),
+            new HashEntry("packTitle", packTitle),
+        ]);
+        Touch(transaction, code);
+        return await transaction.ExecuteAsync();
+    }
+
     public async Task<StoredQuestion?> GetQuestionAsync(string code, int index)
     {
         var json = (string?)await redis.GetDatabase().ListGetByIndexAsync(QuestionsKey(code), index);

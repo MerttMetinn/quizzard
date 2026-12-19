@@ -133,6 +133,45 @@ public sealed class GameEngine(
     }
 
     /// <summary>
+    /// Podyumdan sonra "Tekrar oyna": aynı oyuncular lobiye döner, puanlar sıfırlanır. Paket verilirse yeni tur
+    /// o paketle oynanır. Lobi yeniden açıldığı için arada yeni oyuncu da katılabilir; host "Başlat"a basınca başlar.
+    /// </summary>
+    public async Task PlayAgainAsync(string code, Guid? packId)
+    {
+        var state = await games.GetStateAsync(code) ?? throw new HubException("Oda bulunamadı.");
+        if (state.Phase != GamePhase.Podium)
+        {
+            throw new HubException("Yeni tur ancak oyun bitince başlatılabilir.");
+        }
+
+        var nextPackId = packId ?? state.PackId;
+        await using (var scope = scopes.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<QuizzardDbContext>();
+            var pack = await db.Packs
+                .AsNoTracking()
+                .Where(p => p.Id == nextPackId)
+                .Select(p => new { p.Title, HasQuestions = p.Questions.Any() })
+                .SingleOrDefaultAsync()
+                ?? throw new HubException("Paket bulunamadı.");
+            if (!pack.HasQuestions)
+            {
+                throw new HubException("Pakette soru yok.");
+            }
+
+            if (!await games.ResetToLobbyAsync(code, state.QuestionCount, nextPackId, pack.Title))
+            {
+                throw new HubException("Yeni tur ancak oyun bitince başlatılabilir.");
+            }
+        }
+
+        if (await rooms.GetLobbyAsync(code) is { } lobby)
+        {
+            await Room(code).LobbyUpdated(lobby);
+        }
+    }
+
+    /// <summary>
     /// Soruyu kapatıp cevabı gösterir. Zamanlayıcı, son cevap ve host aynı anda tetikleyebilir;
     /// koşullu geçiş sayesinde yalnızca biri işler, diğerleri <c>false</c> alır.
     /// </summary>
@@ -185,15 +224,27 @@ public sealed class GameEngine(
     private async Task<ScoreboardView> BuildScoreboardAsync(string code, int index, int total, bool isFinal)
     {
         var scores = await games.GetScoresAsync(code);
+        var answers = await games.GetAnswersAsync(code, index);
         var players = (await rooms.GetLobbyAsync(code))?.Players ?? [];
 
-        // Lobi listesi katılım sırasında; puanı eşit olanlar bu sırayı korur ve aynı dereceyi alır (1, 1, 3).
-        var ordered = players
-            .Select(p => (Player: p, Score: scores.GetValueOrDefault(p.Id)))
-            .OrderByDescending(x => x.Score)
+        // Bu sorudan önceki puan = toplam − bu soruda kazanılan; "yükselenler" bununla bulunur.
+        var rows = players
+            .Select(p =>
+            {
+                var score = scores.GetValueOrDefault(p.Id);
+                return (Player: p, Score: score, Before: score - (answers.TryGetValue(p.Id, out var a) ? a.Points : 0));
+            })
             .ToList();
-        var standings = ordered
-            .Select(x => new Standing(x.Player.Id, x.Player.Nickname, x.Score, 1 + ordered.Count(o => o.Score > x.Score)))
+
+        // Lobi listesi katılım sırasında; puanı eşit olanlar bu sırayı korur ve aynı dereceyi alır (1, 1, 3).
+        var standings = rows
+            .OrderByDescending(x => x.Score)
+            .Select(x => new Standing(
+                x.Player.Id,
+                x.Player.Nickname,
+                x.Score,
+                Rank: 1 + rows.Count(o => o.Score > x.Score),
+                PreviousRank: 1 + rows.Count(o => o.Before > x.Before)))
             .ToList();
 
         return new ScoreboardView(index, total, isFinal, standings);

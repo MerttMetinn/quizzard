@@ -3,6 +3,7 @@ import type { PlateState } from '../components/ChoicePlates'
 import { ChoicePlates } from '../components/ChoicePlates'
 import { PlayerLayout } from '../components/PlayerLayout'
 import { Badge } from '../components/ui/Badge'
+import { climb, type ScoreboardView } from '../api/game'
 import { useCountdown } from '../realtime/useCountdown'
 import type { GameView, TimedQuestion } from '../realtime/useRoom'
 
@@ -20,7 +21,7 @@ interface PlayerGameProps {
  * dokunmak yeter. Cevaptan sonra "cevabın alındı", soru kapanınca doğru/yanlış ve kazanılan puan.
  */
 export function PlayerGame(props: PlayerGameProps) {
-  const { game, playerId } = props
+  const { game } = props
   if (!game) {
     return (
       <Message {...props} stage="Oyun sürüyor.">
@@ -30,14 +31,7 @@ export function PlayerGame(props: PlayerGameProps) {
   }
 
   if (game.phase === 'scoreboard') {
-    const me = game.scoreboard.standings.find((s) => s.playerId === playerId)
-    return (
-      <Message {...props} stage={game.scoreboard.isFinal ? 'Oyun bitti!' : 'Skorlar TV’de.'}>
-        {me
-          ? `${game.scoreboard.standings.length} kişi içinde ${me.rank}. sıradasın · ${me.score} puan`
-          : 'Sıradaki soru bekleniyor…'}
-      </Message>
-    )
+    return <PlayerStandings {...props} scoreboard={game.scoreboard} />
   }
 
   // key: her yeni soruda seçim ve hata durumu sıfırdan başlar.
@@ -180,6 +174,51 @@ function Message({
       stage={<h1 className="soru__metin">{stage}</h1>}
     >
       <p className="oyun-sonuc">{children}</p>
+    </PlayerLayout>
+  )
+}
+
+/**
+ * Telefonda skor: oyuncunun kendi sırası büyük (TV'de ilk 5 görünür, herkes kendini burada bulur),
+ * altında ilk 5 ya da oyun sonunda ilk 3.
+ */
+function PlayerStandings({
+  nickname,
+  score,
+  playerId,
+  scoreboard,
+}: PlayerGameProps & { scoreboard: ScoreboardView }) {
+  const me = scoreboard.standings.find((s) => s.playerId === playerId)
+  const up = me ? climb(me) : 0
+  const shown = scoreboard.standings.slice(0, scoreboard.isFinal ? 3 : 5)
+
+  return (
+    <PlayerLayout
+      name={nickname}
+      status={<Badge tone="oda">{score} puan</Badge>}
+      stage={
+        <>
+          <h1 className="soru__metin">{scoreboard.isFinal ? 'Oyun bitti!' : 'Skorlar'}</h1>
+          {me && (
+            <p className="oyun-durum">
+              {scoreboard.isFinal ? `${me.rank}. oldun` : `${me.rank}. sıradasın`}
+              <span className="oyun-durum__kac"> / {scoreboard.standings.length}</span>
+            </p>
+          )}
+        </>
+      }
+    >
+      {up > 0 && !scoreboard.isFinal && <p className="oyun-sonuc">▲ {up} sıra yükseldin!</p>}
+      <ol className="oyuncu-skor" aria-label={scoreboard.isFinal ? 'Podyum' : 'İlk beş'}>
+        {shown.map((s) => (
+          <li key={s.playerId} className={s.playerId === playerId ? 'oyuncu-skor__ben' : undefined}>
+            <span>{s.rank}.</span>
+            <span>{s.nickname}</span>
+            <span>{s.score}</span>
+          </li>
+        ))}
+      </ol>
+      {scoreboard.isFinal && <p className="oyuncu-skor__not">Host yeni tur başlatabilir; bu ekranda bekle.</p>}
     </PlayerLayout>
   )
 }

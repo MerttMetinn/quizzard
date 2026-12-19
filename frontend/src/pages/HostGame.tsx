@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
-import type { ScoreboardView } from '../api/game'
 import type { LobbyState } from '../api/rooms'
 import { ChoicePlates } from '../components/ChoicePlates'
 import { HostLayout } from '../components/HostLayout'
 import { Button } from '../components/ui/Button'
 import { useCountdown } from '../realtime/useCountdown'
 import type { GameView, TimedQuestion } from '../realtime/useRoom'
+import { HostPodium, HostScoreboard } from './HostResults'
 
 interface HostGameProps {
   lobby: LobbyState
@@ -13,10 +13,11 @@ interface HostGameProps {
   busy: boolean
   error: string | null
   onNext: () => void
+  onPlayAgain: (packId: string | null) => void
 }
 
-/** Büyük ekranda oyun: soru + geri sayım, kimin cevapladığı, cevap gösterimi, ara skor. */
-export function HostGame({ lobby, game, busy, error, onNext }: HostGameProps) {
+/** Büyük ekranda oyun: soru + geri sayım, kimin cevapladığı, cevap gösterimi, ara skor, podyum. */
+export function HostGame({ lobby, game, busy, error, onNext, onPlayAgain }: HostGameProps) {
   const answeredIds =
     game?.phase === 'question'
       ? game.answeredIds
@@ -76,11 +77,22 @@ export function HostGame({ lobby, game, busy, error, onNext }: HostGameProps) {
         {controls(isLast ? 'Sonuçlar' : 'Skorlar')}
       </>
     )
+  } else if (game.scoreboard.isFinal) {
+    body = (
+      <>
+        <HostPodium scoreboard={game.scoreboard} busy={busy} onPlayAgain={onPlayAgain} />
+        {error && (
+          <p className="lobi__hata" role="alert">
+            {error}
+          </p>
+        )}
+      </>
+    )
   } else {
     body = (
       <>
-        <Scoreboard scoreboard={game.scoreboard} />
-        {!game.scoreboard.isFinal && controls('Sonraki soru')}
+        <HostScoreboard scoreboard={game.scoreboard} />
+        {controls('Sonraki soru')}
       </>
     )
   }
@@ -119,26 +131,6 @@ function Countdown({ question }: { question: TimedQuestion }) {
     <span className="sayi" role="timer" aria-label={`Kalan süre ${seconds} saniye`}>
       {seconds} sn
     </span>
-  )
-}
-
-/** Ara skor ve son tablo; podyum tasarımı #31'de. */
-function Scoreboard({ scoreboard }: { scoreboard: ScoreboardView }) {
-  return (
-    <div className="skor">
-      <h1 className="skor__baslik">
-        {scoreboard.isFinal ? 'Oyun bitti!' : `Skorlar · ${scoreboard.afterQuestion + 1}/${scoreboard.total}`}
-      </h1>
-      <ol className="skor__liste" aria-label="Sıralama">
-        {scoreboard.standings.map((s) => (
-          <li key={s.playerId}>
-            <span className="skor__derece">{s.rank}.</span>
-            <span className="skor__ad">{s.nickname}</span>
-            <span className="skor__puan">{s.score} puan</span>
-          </li>
-        ))}
-      </ol>
-    </div>
   )
 }
 

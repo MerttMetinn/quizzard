@@ -1347,6 +1347,225 @@ textarea:focus-visible {
 }
 
 /* ------------------------------------------------------------------ */
+/* Skor ve podyum (#31)                                                */
+/* ------------------------------------------------------------------ */
+
+.skor__diger {
+  margin: 0;
+  font-size: calc(var(--host-birim) * 2);
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+/* Bu soruda sıra atlayan: satır perdeye yaklaşır, yanında safran ok. */
+.skor__satir--yukselen {
+  color: var(--kizil-koyu);
+}
+
+.skor__yukselis {
+  margin-left: calc(var(--host-birim) * 1);
+  font-size: 0.8em;
+  color: var(--kizil);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skor__satir--yukselen {
+    animation: yuksel var(--sure-uzun) var(--ease-cikis) both;
+  }
+}
+
+@keyframes yuksel {
+  from {
+    transform: translateY(0.6em);
+    opacity: 0.4;
+  }
+}
+
+.skor__liste--sik {
+  font-size: calc(var(--host-birim) * 1.8);
+  gap: calc(var(--host-birim) * 0.4);
+}
+
+/* Podyum: ilk üç, sahnenin önündeki tahta basamaklarda; 1. ortada ve en yüksekte. */
+.podyum {
+  grid-row: 1 / -1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--host-birim) * 2);
+}
+
+.podyum__basamaklar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--host-birim) * 18));
+  align-items: end;
+  gap: calc(var(--host-birim) * 1.2);
+}
+
+.podyum__yer {
+  --yukseklik: 6;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--host-birim) * 0.4);
+  font-weight: 700;
+}
+
+.podyum__yer--d1 {
+  --yukseklik: 12;
+}
+
+.podyum__yer--d2 {
+  --yukseklik: 9;
+}
+
+.podyum__yer--1 {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.podyum__yer--2 {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.podyum__yer--3 {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.podyum__kukla {
+  width: calc(var(--host-birim) * 6);
+  height: calc(var(--host-birim) * 9);
+  background: var(--murekkep);
+  mask: var(--kukla) center / contain no-repeat;
+}
+
+.podyum__yer--d1 .podyum__kukla {
+  background: var(--kizil);
+}
+
+.podyum__ad {
+  font-size: calc(var(--host-birim) * 2.6);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.podyum__puan {
+  font-size: calc(var(--host-birim) * 1.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.podyum__basamak {
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  height: calc(var(--host-birim) * var(--yukseklik));
+  padding-top: calc(var(--host-birim) * 1);
+  border-radius: var(--kose) var(--kose) 0 0;
+  background: var(--cerceve);
+  box-shadow: inset 0 0 0 1px var(--cerceve-acik);
+  color: var(--perde);
+  font-family: var(--font-sahne);
+  font-size: calc(var(--host-birim) * 4.4);
+  line-height: 1;
+}
+
+/* Kazananlar sırayla çıkar: önce 3., sonra 2., en son 1. */
+@media (prefers-reduced-motion: no-preference) {
+  .podyum__yer {
+    animation: basamak-cik var(--sure-uzun) var(--ease-cikis) both;
+  }
+
+  .podyum__yer--2 {
+    animation-delay: 500ms;
+  }
+
+  .podyum__yer--1 {
+    animation-delay: 1000ms;
+  }
+}
+
+@keyframes basamak-cik {
+  from {
+    transform: translateY(30%);
+    opacity: 0;
+  }
+}
+
+.podyum__tekrar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--host-birim) * 1.2);
+  font-size: calc(var(--host-birim) * 2);
+  font-weight: 700;
+}
+
+.podyum__tekrar select {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: var(--s-1) var(--s-3);
+  border: none;
+  border-bottom: 2px solid var(--murekkep);
+  border-radius: var(--kose) var(--kose) 0 0;
+  background: rgb(255 244 220 / 55%);
+  color: var(--murekkep);
+}
+
+.podyum__tekrar select:focus-visible {
+  outline: 3px solid var(--murekkep);
+  outline-offset: 2px;
+}
+
+.podyum__tekrar .btn {
+  font-size: calc(var(--host-birim) * 2.2);
+  padding: calc(var(--host-birim) * 0.9) calc(var(--host-birim) * 3);
+}
+
+/* Telefonda skor: kendi satırı perde renginde. */
+.oyun-durum__kac {
+  font-size: var(--fs-1);
+  opacity: 0.7;
+}
+
+.oyuncu-skor {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--fs-2);
+  font-weight: 700;
+}
+
+.oyuncu-skor li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--kose);
+  background: var(--oda-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.oyuncu-skor li.oyuncu-skor__ben {
+  background: var(--perde);
+  color: var(--murekkep);
+}
+
+.oyuncu-skor__not {
+  margin: var(--s-4) 0 0;
+  font-size: var(--fs-0);
+  text-align: center;
+  opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------ */
 /* Tasarım vitrini                                                     */
 /* ------------------------------------------------------------------ */
 

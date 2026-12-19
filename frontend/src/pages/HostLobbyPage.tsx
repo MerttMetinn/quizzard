@@ -17,7 +17,7 @@ export function HostLobbyPage() {
   const { code = '' } = useParams()
   const [hostSession] = useState(() => loadSession(code, 'host'))
   const { play } = useSound()
-  const { lobby, game, status, error, kick, start, next } = useRoom(hostSession, {
+  const { lobby, game, status, error, kick, start, next, playAgain } = useRoom(hostSession, {
     onGameEvent: (view) => {
       if (view.phase === 'scoreboard' && view.scoreboard.isFinal) play('tur-sonu')
     },
@@ -59,7 +59,16 @@ export function HostLobbyPage() {
   }
 
   if (lobby.phase !== 'lobby') {
-    return <HostGame lobby={lobby} game={game} busy={busy} error={actionError} onNext={() => void run(next)} />
+    return (
+      <HostGame
+        lobby={lobby}
+        game={game}
+        busy={busy}
+        error={actionError}
+        onNext={() => void run(next)}
+        onPlayAgain={(packId) => void run(() => playAgain(packId))}
+      />
+    )
   }
 
   const joinUrl = `${window.location.origin}/katil/${lobby.code}`

@@ -77,7 +77,9 @@ public sealed class GameFlowTests(FakeClockApi api) : IClassFixture<FakeClockApi
         await game.Host.InvokeAsync("NextStep", Ct);
         var b0 = await board;
         Assert.False(b0.IsFinal);
-        Assert.Equal([("Ayşe", 875, 1), ("Can", 0, 2)], b0.Standings.Select(s => (s.Nickname, s.Score, s.Rank)));
+        Assert.Equal(
+            [("Ayşe", 875, 1, 1), ("Can", 0, 2, 1)],
+            b0.Standings.Select(s => (s.Nickname, s.Score, s.Rank, s.PreviousRank)));
 
         var secondQuestion = HubTestKit.NextEvent<QuestionView>(game.Players[1], nameof(IGameClient.QuestionStarted));
         await game.Host.InvokeAsync("NextStep", Ct);
@@ -144,15 +146,93 @@ public sealed class GameFlowTests(FakeClockApi api) : IClassFixture<FakeClockApi
         Assert.All(final.Standings, s => Assert.Equal((1000, 1), (s.Score, s.Rank)));
     }
 
+    [Fact]
+    public async Task Scoreboard_RemembersPreviousRank_SoClimbersCanBeHighlighted()
+    {
+        var game = await StartRoomAsync([Math, Sky], "Ayşe", "Can");
+        var q0 = await StartGameAsync(game);
+
+        // 1. soru: yalnızca Ayşe, 5. saniyede doğru (875).
+        Clock.Advance(TimeSpan.FromSeconds(5));
+        await game.Players[0].InvokeAsync("SubmitAnswer", 0, CorrectIndex(q0), Ct);
+        await game.Players[1].InvokeAsync("SubmitAnswer", 0, WrongIndex(q0), Ct);
+        await NextAsync<ScoreboardView>(game, nameof(IGameClient.ScoreboardShown));
+        var q1 = await NextAsync<QuestionView>(game, nameof(IGameClient.QuestionStarted));
+
+        // 2. soru: Can anında doğru (1000), Ayşe yanlış: Can 2.'likten 1.'liğe çıkar.
+        var reveal = HubTestKit.NextEvent<RevealView>(game.Host, nameof(IGameClient.QuestionRevealed));
+        await game.Players[1].InvokeAsync("SubmitAnswer", 1, CorrectIndex(q1), Ct);
+        await game.Players[0].InvokeAsync("SubmitAnswer", 1, WrongIndex(q1), Ct);
+        await reveal;
+        var podium = await NextAsync<ScoreboardView>(game, nameof(IGameClient.ScoreboardShown));
+
+        Assert.True(podium.IsFinal);
+        Assert.Equal(
+            [("Can", 1000, 1, 2), ("Ayşe", 875, 2, 1)],
+            podium.Standings.Select(s => (s.Nickname, s.Score, s.Rank, s.PreviousRank)));
+    }
+
+    [Fact]
+    public async Task PlayAgain_ReturnsSamePlayersToTheLobby_WithFreshScores_AndOptionallyANewPack()
+    {
+        var game = await StartRoomAsync([Math], "Ece", "Mert");
+        var q0 = await StartGameAsync(game);
+
+        var early = await Assert.ThrowsAsync<HubException>(() => game.Host.InvokeAsync("PlayAgain", (Guid?)null, Ct));
+        Assert.Contains("oyun bitince", early.Message);
+
+        await game.Players[0].InvokeAsync("SubmitAnswer", 0, CorrectIndex(q0), Ct);
+        await game.Players[1].InvokeAsync("SubmitAnswer", 0, CorrectIndex(q0), Ct);
+        await NextAsync<ScoreboardView>(game, nameof(IGameClient.ScoreboardShown));
+
+        var notHost = await Assert.ThrowsAsync<HubException>(
+            () => game.Players[0].InvokeAsync("PlayAgain", (Guid?)null, Ct));
+        Assert.Contains("yalnızca oda sahibi", notHost.Message);
+
+        var otherPack = await CreatePackAsync("İkinci tur", [Sky]);
+        var backToLobby = HubTestKit.NextEvent<LobbyState>(game.Players[1], nameof(IGameClient.LobbyUpdated));
+        await game.Host.InvokeAsync("PlayAgain", (Guid?)otherPack, Ct);
+        var lobby = await backToLobby;
+        Assert.Equal((GamePhase.Lobby, "İkinci tur"), (lobby.Phase, lobby.PackTitle));
+        Assert.Equal(["Ece", "Mert"], lobby.Players.Select(p => p.Nickname).Order());
+
+        // Yeni tur yeni paketin sorusuyla ve sıfır puanla başlar.
+        var q = await StartGameAsync(game);
+        Assert.Equal(Sky.Text, q.Text);
+        var reveal = HubTestKit.NextEvent<RevealView>(game.Host, nameof(IGameClient.QuestionRevealed));
+        await game.Host.InvokeAsync("NextStep", Ct);
+        Assert.All((await reveal).Results, r => Assert.Equal(0, r.Score));
+    }
+
     public ValueTask DisposeAsync() => _kit.DisposeAsync();
+
+    private async Task<QuestionView> StartGameAsync(Game game)
+    {
+        var started = HubTestKit.NextEvent<QuestionView>(game.Players[0], nameof(IGameClient.QuestionStarted));
+        await game.Host.InvokeAsync("StartGame", Ct);
+        return await started;
+    }
+
+    /// <summary>Host "Sonraki"ye basar ve beklenen olayı bekler.</summary>
+    private static async Task<T> NextAsync<T>(Game game, string eventName)
+    {
+        var received = HubTestKit.NextEvent<T>(game.Host, eventName);
+        await game.Host.InvokeAsync("NextStep", Ct);
+        return await received;
+    }
+
+    private async Task<Guid> CreatePackAsync(string title, SaveQuestionRequest[] questions)
+    {
+        var pack = await _kit.Client.PostAsJsonAsync("/api/packs", new SavePackRequest(title, null, questions), Ct);
+        pack.EnsureSuccessStatusCode();
+        return (await pack.Content.ReadFromJsonAsync<PackDetailResponse>(Ct))!.Id;
+    }
 
     private sealed record Game(HubConnection Host, List<HubConnection> Players, List<Guid> PlayerIds);
 
     private async Task<Game> StartRoomAsync(SaveQuestionRequest[] questions, params string[] nicknames)
     {
-        var pack = await _kit.Client.PostAsJsonAsync("/api/packs", new SavePackRequest("Oyun testi", null, questions), Ct);
-        pack.EnsureSuccessStatusCode();
-        var packId = (await pack.Content.ReadFromJsonAsync<PackDetailResponse>(Ct))!.Id;
+        var packId = await CreatePackAsync("Oyun testi", questions);
 
         var room = await _kit.CreateRoomAsync(packId);
         var host = await _kit.ConnectToRoomAsync(room.Code, room.HostToken);

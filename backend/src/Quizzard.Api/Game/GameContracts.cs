@@ -29,7 +29,11 @@ public sealed record RevealView(
     IReadOnlyList<int> Distribution,
     IReadOnlyList<PlayerResult> Results);
 
-public sealed record Standing(Guid PlayerId, string Nickname, int Score, int Rank);
+/// <summary>
+/// Sıralamadaki bir oyuncu. <see cref="PreviousRank"/>: bu sorudan önceki derecesi; büyükse oyuncu yükselmiştir
+/// (ekranda vurgulanır).
+/// </summary>
+public sealed record Standing(Guid PlayerId, string Nickname, int Score, int Rank, int PreviousRank);
 
 /// <summary>Ara skor tablosu; son sorudan sonra <see cref="IsFinal"/> ile podyum.</summary>
 public sealed record ScoreboardView(int AfterQuestion, int Total, bool IsFinal, IReadOnlyList<Standing> Standings);
