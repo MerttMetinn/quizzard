@@ -42,21 +42,49 @@ public sealed class GameHub(RoomStore rooms, GameEngine game) : Hub<IGameClient>
     /// <summary>Bir oyuncunun bağlantıları (aynı kişi iki sekmeden bağlı olabilir).</summary>
     public static string PlayerGroup(string code, Guid playerId) => $"room:{code}:player:{playerId}";
 
-    public async Task<LobbyState> JoinRoom(string code, string token)
+    /// <summary>
+    /// Odaya katıl ya da (sayfa yenilenince, bağlantı kopup gelince) geri dön. Cevapta lobi ve oyun sürüyorsa
+    /// oyunun o anki aşaması gelir; istemci kaldığı yerden devam eder.
+    /// </summary>
+    public async Task<RoomSnapshot> JoinRoom(string code, string token)
     {
         var roomCode = RoomSecrets.NormalizeCode(code);
         var identity = await rooms.AuthenticateAsync(roomCode, token)
             ?? throw new HubException("Oda bulunamadı ya da kimlik geçersiz.");
 
+        // Aynı bağlantı ikinci kez katılırsa bağlantı sayacı iki kez artmasın.
+        var firstJoin = !Context.Items.ContainsKey(IdentityKey);
         Context.Items[IdentityKey] = identity;
         await Groups.AddToGroupAsync(Context.ConnectionId, RoomGroup(roomCode));
         if (identity.PlayerId is { } playerId)
         {
             await Groups.AddToGroupAsync(Context.ConnectionId, PlayerGroup(roomCode, playerId));
+            if (firstJoin && await rooms.PlayerConnectedAsync(roomCode, playerId))
+            {
+                await BroadcastLobbyAsync(roomCode);
+            }
         }
 
-        return await rooms.GetLobbyAsync(roomCode)
+        var lobby = await rooms.GetLobbyAsync(roomCode)
             ?? throw new HubException("Oda bulunamadı ya da kimlik geçersiz.");
+        return new RoomSnapshot(lobby, await game.GetSnapshotAsync(roomCode, identity.PlayerId));
+    }
+
+    /// <summary>
+    /// Bağlantı kapandı (sekme kapandı, telefon kilitlendi, ağ gitti). Oyuncunun başka açık bağlantısı yoksa
+    /// host ekranında soluk görünür; kaydı ve puanı durur, aynı token'la dönebilir.
+    /// </summary>
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        if (Context.Items.TryGetValue(IdentityKey, out var value)
+            && value is RoomIdentity { PlayerId: { } playerId } player
+            && await rooms.PlayerDisconnectedAsync(player.Code, playerId))
+        {
+            await BroadcastLobbyAsync(player.Code);
+            await game.PlayerLeftAsync(player.Code);
+        }
+
+        await base.OnDisconnectedAsync(exception);
     }
 
     public async Task KickPlayer(Guid playerId)

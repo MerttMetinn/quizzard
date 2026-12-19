@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
+using Quizzard.Api.Game;
 using Quizzard.Api.Rooms;
 
 namespace Quizzard.Api.Tests;
@@ -38,7 +39,7 @@ public sealed class HubTestKit(WebApplicationFactory<Program> app) : IAsyncDispo
     public async Task<HubConnection> ConnectToRoomAsync(string code, string token)
     {
         var connection = await ConnectAsync();
-        await connection.InvokeAsync<LobbyState>("JoinRoom", code, token, Ct);
+        await connection.InvokeAsync<RoomSnapshot>("JoinRoom", code, token, Ct);
         return connection;
     }
 

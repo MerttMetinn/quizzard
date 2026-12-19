@@ -53,4 +53,5 @@ public sealed record LobbyState(
     int MaxPlayers,
     IReadOnlyList<LobbyPlayer> Players);
 
-public sealed record LobbyPlayer(Guid Id, string Nickname);
+/// <summary>Odadaki bir oyuncu. <see cref="Connected"/>: şu an açık bir canlı bağlantısı var mı (yoksa ekranda soluk).</summary>
+public sealed record LobbyPlayer(Guid Id, string Nickname, bool Connected);

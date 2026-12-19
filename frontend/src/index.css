@@ -1204,6 +1204,15 @@ textarea:focus-visible {
   background: var(--perde);
 }
 
+/* Bağlantısı kopan oyuncu: tasviri perdeden çekilmiş, soluk; adı üstü çizili değil (geri dönebilir). */
+.oyuncu--kopuk {
+  opacity: 0.35;
+}
+
+.oyuncu--kopuk .oyuncu__ad::after {
+  content: ' ⌁';
+}
+
 /* ------------------------------------------------------------------ */
 /* Oyuncu düzeni (telefon): tek el, başparmak bölgesi                   */
 /* ------------------------------------------------------------------ */
@@ -1563,6 +1572,33 @@ textarea:focus-visible {
   font-size: var(--fs-0);
   text-align: center;
   opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------ */
+/* Bağlantı şeridi (#32): ekranın üstünde, içeriği itmeden             */
+/* ------------------------------------------------------------------ */
+
+.baglanti {
+  position: fixed;
+  inset: max(var(--s-2), env(safe-area-inset-top)) var(--s-3) auto;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--kose);
+  background: var(--murekkep);
+  color: var(--perde);
+  font-weight: 700;
+  box-shadow: var(--yakin);
+}
+
+.baglanti p {
+  margin: 0;
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,5 +1,7 @@
 import { act } from '@testing-library/react'
 import { vi, type Mock } from 'vitest'
+import type { GameSnapshot, RoomSnapshot } from '../api/game'
+import type { LobbyState } from '../api/rooms'
 
 /**
  * Sunucu yerine geçen sahte hub bağlantısı: testler olay tetikler (`emit`), çağrılan metotları okur.
@@ -16,8 +18,24 @@ export class FakeConnection {
   }
   start = vi.fn(() => Promise.resolve())
   stop = vi.fn(() => Promise.resolve())
-  onreconnected() {}
+  reconnected = () => {}
+  reconnecting = () => {}
+  closed = () => {}
+  onreconnected(callback: () => void) {
+    this.reconnected = callback
+  }
+  onreconnecting(callback: () => void) {
+    this.reconnecting = callback
+  }
+  onclose(callback: () => void) {
+    this.closed = callback
+  }
   emit(event: string, ...args: unknown[]) {
     act(() => (this.handlers.get(event) as (...a: unknown[]) => void)(...args))
   }
+}
+
+/** Sunucunun JoinRoom cevabı: lobi ve (varsa) oyunun anlık görüntüsü. */
+export function joined(lobby: LobbyState, game: GameSnapshot | null = null): RoomSnapshot {
+  return { lobby, game }
 }

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LobbyState } from '../api/rooms'
 import type { GameConnection } from '../realtime/gameHub'
 import { loadSession, saveSession } from '../realtime/roomSession'
-import { FakeConnection } from '../test/fakeConnection'
+import { FakeConnection, joined } from '../test/fakeConnection'
 import { jsonResponse, renderApp } from '../test/render'
 
 let connection: FakeConnection
@@ -15,8 +15,8 @@ vi.mock('../realtime/gameHub', async (importOriginal) => ({
 }))
 
 const code = 'K7Q2M4'
-const ayse = { id: 'p-1', nickname: 'Ayşe' }
-const can = { id: 'p-2', nickname: 'Can' }
+const ayse = { id: 'p-1', nickname: 'Ayşe', connected: true }
+const can = { id: 'p-2', nickname: 'Can', connected: true }
 
 function lobby(players: LobbyState['players'] = [], phase = 'lobby'): LobbyState {
   return { code, packTitle: 'Bilim', phase, maxPlayers: 10, players }
@@ -29,7 +29,7 @@ describe('Oda lobisi', () => {
     localStorage.clear()
     connection = new FakeConnection()
     connection.invoke.mockImplementation((method) =>
-      Promise.resolve(method === 'JoinRoom' ? lobby() : undefined),
+      Promise.resolve(method === 'JoinRoom' ? joined(lobby()) : undefined),
     )
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
@@ -94,7 +94,7 @@ describe('Oda lobisi', () => {
       saveSession({ role: 'host', code, token: 'host-token' })
       connection.invoke.mockImplementation((method) =>
         method === 'JoinRoom'
-          ? Promise.resolve(lobby([ayse]))
+          ? Promise.resolve(joined(lobby([ayse])))
           : Promise.reject(new Error("An unexpected error occurred invoking 'StartGame' on the server. HubException: Oyun zaten başladı.")),
       )
       renderApp(`/oda/${code}/host`)
@@ -117,7 +117,7 @@ describe('Oda lobisi', () => {
       fetchMock.mockResolvedValueOnce(
         jsonResponse({ playerId: 'p-1', playerToken: 'player-token', nickname: 'Ayşe', roomCode: code }, 201),
       )
-      connection.invoke.mockResolvedValue(lobby([ayse, can]))
+      connection.invoke.mockResolvedValue(joined(lobby([ayse, can])))
 
       const { router } = renderApp(`/katil/${code}`)
       expect(screen.getByLabelText('Oda kodu')).toHaveValue(code)
@@ -157,7 +157,7 @@ describe('Oda lobisi', () => {
 
     it('host çıkarınca katılma sayfasına nedeniyle döner', async () => {
       saveSession({ role: 'player', code, token: 'player-token', playerId: 'p-1', nickname: 'Ayşe' })
-      connection.invoke.mockResolvedValue(lobby([ayse]))
+      connection.invoke.mockResolvedValue(joined(lobby([ayse])))
       const { router } = renderApp(`/oda/${code}`)
       await screen.findByText('(sen)')
 

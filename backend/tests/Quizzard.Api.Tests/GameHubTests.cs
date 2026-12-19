@@ -28,7 +28,7 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
         var room = await CreateRoomAsync();
         var host = await ConnectAsync();
 
-        var lobby = await host.InvokeAsync<LobbyState>("JoinRoom", room.Code, room.HostToken, Ct);
+        var lobby = (await host.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, room.HostToken, Ct)).Lobby;
 
         Assert.Equal(room.Code, lobby.Code);
         Assert.Equal(room.PackTitle, lobby.PackTitle);
@@ -43,7 +43,7 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
         var connection = await ConnectAsync();
 
         var error = await Assert.ThrowsAsync<HubException>(
-            () => connection.InvokeAsync<LobbyState>("JoinRoom", room.Code, "yanlis-token", Ct));
+            () => connection.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, "yanlis-token", Ct));
 
         Assert.Contains("kimlik geçersiz", error.Message);
     }
@@ -53,7 +53,7 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
     {
         var room = await CreateRoomAsync();
         var host = await ConnectAsync();
-        await host.InvokeAsync<LobbyState>("JoinRoom", room.Code, room.HostToken, Ct);
+        await host.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, room.HostToken, Ct);
         var update = NextEvent<LobbyState>(host, nameof(IGameClient.LobbyUpdated));
 
         await JoinRestAsync(room.Code, "Ayşe");
@@ -69,9 +69,10 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
         var player = await JoinRestAsync(room.Code, "Can");
         var connection = await ConnectAsync();
 
-        var lobby = await connection.InvokeAsync<LobbyState>("JoinRoom", room.Code.ToLowerInvariant(), player.PlayerToken, Ct);
+        var lobby = (await connection.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code.ToLowerInvariant(), player.PlayerToken, Ct)).Lobby;
 
-        Assert.Equal(player.PlayerId, Assert.Single(lobby.Players).Id);
+        var me = Assert.Single(lobby.Players);
+        Assert.Equal((player.PlayerId, true), (me.Id, me.Connected));
     }
 
     [Theory]
@@ -82,7 +83,7 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
         var room = await CreateRoomAsync();
         var player = await JoinRestAsync(room.Code, "Ece");
         var playerConnection = await ConnectAsync();
-        await playerConnection.InvokeAsync<LobbyState>("JoinRoom", room.Code, player.PlayerToken, Ct);
+        await playerConnection.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, player.PlayerToken, Ct);
         var anonymous = await ConnectAsync();
 
         foreach (var connection in new[] { playerConnection, anonymous })
@@ -99,10 +100,10 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
     {
         var room = await CreateRoomAsync();
         var host = await ConnectAsync();
-        await host.InvokeAsync<LobbyState>("JoinRoom", room.Code, room.HostToken, Ct);
+        await host.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, room.HostToken, Ct);
         var player = await JoinRestAsync(room.Code, "Deniz");
         var playerConnection = await ConnectAsync();
-        await playerConnection.InvokeAsync<LobbyState>("JoinRoom", room.Code, player.PlayerToken, Ct);
+        await playerConnection.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, player.PlayerToken, Ct);
 
         var kicked = NextEvent(playerConnection, nameof(IGameClient.Kicked));
         // Katılımın yayını (Deniz'li lobi) henüz yolda olabilir; çıkarmadan sonraki, boş lobiyi bekliyoruz.
@@ -115,7 +116,7 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
         // Token artık hiçbir şey açmıyor; takma ad ise serbest kaldı.
         var retry = await ConnectAsync();
         await Assert.ThrowsAsync<HubException>(
-            () => retry.InvokeAsync<LobbyState>("JoinRoom", room.Code, player.PlayerToken, Ct));
+            () => retry.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, player.PlayerToken, Ct));
         Assert.Equal("Deniz", (await JoinRestAsync(room.Code, "Deniz")).Nickname);
     }
 
@@ -124,7 +125,7 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
     {
         var room = await CreateRoomAsync();
         var host = await ConnectAsync();
-        await host.InvokeAsync<LobbyState>("JoinRoom", room.Code, room.HostToken, Ct);
+        await host.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, room.HostToken, Ct);
 
         var error = await Assert.ThrowsAsync<HubException>(() => host.InvokeAsync("StartGame", Ct));
 
@@ -136,10 +137,10 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
     {
         var room = await CreateRoomAsync();
         var host = await ConnectAsync();
-        await host.InvokeAsync<LobbyState>("JoinRoom", room.Code, room.HostToken, Ct);
+        await host.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, room.HostToken, Ct);
         var player = await JoinRestAsync(room.Code, "Mert");
         var playerConnection = await ConnectAsync();
-        await playerConnection.InvokeAsync<LobbyState>("JoinRoom", room.Code, player.PlayerToken, Ct);
+        await playerConnection.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, player.PlayerToken, Ct);
 
         var hostStarted = NextEvent<QuestionView>(host, nameof(IGameClient.QuestionStarted));
         var playerStarted = NextEvent<QuestionView>(playerConnection, nameof(IGameClient.QuestionStarted));

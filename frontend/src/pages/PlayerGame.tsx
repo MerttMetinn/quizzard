@@ -43,7 +43,8 @@ interface PlayerRoundProps extends PlayerGameProps {
 }
 
 function PlayerRound({ game, playerId, nickname, score, onAnswer }: PlayerRoundProps) {
-  const [selected, setSelected] = useState<number | null>(null)
+  // Sayfa yenilenip geri gelindiyse sunucu bu sorudaki cevabımızı hatırlatır.
+  const [selected, setSelected] = useState<number | null>(game.phase === 'question' ? game.myChoice : null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { question } = game

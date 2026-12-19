@@ -1,3 +1,5 @@
+using Quizzard.Api.Rooms;
+
 namespace Quizzard.Api.Game;
 
 /// <summary>
@@ -33,6 +35,23 @@ public sealed record RevealView(
 /// Sıralamadaki bir oyuncu. <see cref="PreviousRank"/>: bu sorudan önceki derecesi; büyükse oyuncu yükselmiştir
 /// (ekranda vurgulanır).
 /// </summary>
+/// <summary>
+/// Odaya (yeniden) bağlanan istemcinin kaldığı yerden devam etmesi için oyunun o anki aşaması.
+/// Aşamaya göre <see cref="Question"/>, <see cref="Reveal"/> ya da <see cref="Scoreboard"/> doludur.
+/// <see cref="MyChoice"/> ve <see cref="MyScore"/> yalnızca oyuncu için anlamlıdır (host için boş/0).
+/// </summary>
+public sealed record GameSnapshot(
+    string Phase,
+    QuestionView? Question,
+    IReadOnlyList<Guid> AnsweredIds,
+    int? MyChoice,
+    RevealView? Reveal,
+    ScoreboardView? Scoreboard,
+    int MyScore);
+
+/// <summary><c>JoinRoom</c>'un cevabı: lobi ve (oyun sürüyorsa) oyunun anlık görüntüsü.</summary>
+public sealed record RoomSnapshot(LobbyState Lobby, GameSnapshot? Game);
+
 public sealed record Standing(Guid PlayerId, string Nickname, int Score, int Rank, int PreviousRank);
 
 /// <summary>Ara skor tablosu; son sorudan sonra <see cref="IsFinal"/> ile podyum.</summary>

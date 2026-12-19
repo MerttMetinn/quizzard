@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import type { LobbyPlayer } from '../api/rooms'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { ConnectionNotice } from '../components/ConnectionNotice'
 import { HostLayout } from '../components/HostLayout'
 import { RoomQr } from '../components/RoomQr'
 import { Button } from '../components/ui/Button'
@@ -17,7 +18,7 @@ export function HostLobbyPage() {
   const { code = '' } = useParams()
   const [hostSession] = useState(() => loadSession(code, 'host'))
   const { play } = useSound()
-  const { lobby, game, status, error, kick, start, next, playAgain } = useRoom(hostSession, {
+  const { lobby, game, status, error, reconnect, kick, start, next, playAgain } = useRoom(hostSession, {
     onGameEvent: (view) => {
       if (view.phase === 'scoreboard' && view.scoreboard.isFinal) play('tur-sonu')
     },
@@ -58,16 +59,21 @@ export function HostLobbyPage() {
     }
   }
 
+  const notice = <ConnectionNotice status={status} onReconnect={reconnect} />
+
   if (lobby.phase !== 'lobby') {
     return (
-      <HostGame
-        lobby={lobby}
-        game={game}
-        busy={busy}
-        error={actionError}
-        onNext={() => void run(next)}
-        onPlayAgain={(packId) => void run(() => playAgain(packId))}
-      />
+      <>
+        {notice}
+        <HostGame
+          lobby={lobby}
+          game={game}
+          busy={busy}
+          error={actionError}
+          onNext={() => void run(next)}
+          onPlayAgain={(packId) => void run(() => playAgain(packId))}
+        />
+      </>
     )
   }
 
@@ -76,6 +82,7 @@ export function HostLobbyPage() {
     id: p.id,
     name: p.nickname,
     answered: true,
+    connected: p.connected,
   }))
 
   async function confirmKick() {
@@ -85,50 +92,53 @@ export function HostLobbyPage() {
   }
 
   return (
-    <HostLayout
-      title={lobby.packTitle}
-      roomCode={lobby.code}
-      players={players}
-      playersLabel={`Katılan oyuncular: ${lobby.players.length}/${lobby.maxPlayers}`}
-      onPlayerClick={(p) => setToKick({ id: p.id, nickname: p.name })}
-    >
-      <div className="lobi">
-        <div className="lobi__katil">
-          <p className="lobi__yonerge">Telefonundan katıl</p>
-          <h1 className="lobi__kod" aria-label={`Oda kodu: ${lobby.code.split('').join(' ')}`}>
-            {lobby.code}
-          </h1>
-          <p className="lobi__link">{joinUrl.replace(/^https?:\/\//, '')}</p>
+    <>
+      {notice}
+      <HostLayout
+        title={lobby.packTitle}
+        roomCode={lobby.code}
+        players={players}
+        playersLabel={`Katılan oyuncular: ${lobby.players.length}/${lobby.maxPlayers}`}
+        onPlayerClick={(p) => setToKick(lobby.players.find((lp) => lp.id === p.id) ?? null)}
+      >
+        <div className="lobi">
+          <div className="lobi__katil">
+            <p className="lobi__yonerge">Telefonundan katıl</p>
+            <h1 className="lobi__kod" aria-label={`Oda kodu: ${lobby.code.split('').join(' ')}`}>
+              {lobby.code}
+            </h1>
+            <p className="lobi__link">{joinUrl.replace(/^https?:\/\//, '')}</p>
+          </div>
+          <RoomQr value={joinUrl} label="Katılma linkinin QR kodu" className="lobi__qr" />
+          <div className="lobi__alt">
+            <p className="lobi__durum" aria-live="polite">
+              {lobby.players.length === 0
+                ? 'Oyuncular bekleniyor…'
+                : `${lobby.players.length}/${lobby.maxPlayers} oyuncu hazır`}
+            </p>
+            <Button onClick={() => void run(start)} disabled={busy || lobby.players.length === 0}>
+              Başlat
+            </Button>
+          </div>
+          {actionError && (
+            <p className="lobi__hata" role="alert">
+              {actionError}
+            </p>
+          )}
         </div>
-        <RoomQr value={joinUrl} label="Katılma linkinin QR kodu" className="lobi__qr" />
-        <div className="lobi__alt">
-          <p className="lobi__durum" aria-live="polite">
-            {lobby.players.length === 0
-              ? 'Oyuncular bekleniyor…'
-              : `${lobby.players.length}/${lobby.maxPlayers} oyuncu hazır`}
-          </p>
-          <Button onClick={() => void run(start)} disabled={busy || lobby.players.length === 0}>
-            Başlat
-          </Button>
-        </div>
-        {actionError && (
-          <p className="lobi__hata" role="alert">
-            {actionError}
-          </p>
+        {toKick && (
+          <ConfirmDialog
+            title={`${toKick.nickname} çıkarılsın mı?`}
+            message="Oyuncu lobiden çıkar; isterse yeniden katılabilir."
+            confirmLabel="Çıkar"
+            cancelLabel="Vazgeç"
+            busy={busy}
+            onConfirm={() => void confirmKick()}
+            onCancel={() => setToKick(null)}
+          />
         )}
-      </div>
-      {toKick && (
-        <ConfirmDialog
-          title={`${toKick.nickname} çıkarılsın mı?`}
-          message="Oyuncu lobiden çıkar; isterse yeniden katılabilir."
-          confirmLabel="Çıkar"
-          cancelLabel="Vazgeç"
-          busy={busy}
-          onConfirm={() => void confirmKick()}
-          onCancel={() => setToKick(null)}
-        />
-      )}
-    </HostLayout>
+      </HostLayout>
+    </>
   )
 }
 
