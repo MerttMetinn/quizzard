@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Quizzard.Api.Data;
 using Quizzard.Api.Rooms;
 
@@ -18,8 +19,10 @@ public sealed class GameEngine(
     IHubContext<GameHub, IGameClient> hub,
     TimeProvider clock,
     IServiceScopeFactory scopes,
+    IOptions<GameOptions> options,
     ILogger<GameEngine> logger) : IDisposable
 {
+    private readonly TimeSpan _questionDuration = options.Value.QuestionDuration;
     private readonly ConcurrentDictionary<string, ITimer> _timers = new();
 
     public async Task StartAsync(string code)
@@ -32,7 +35,7 @@ public sealed class GameEngine(
 
         var questions = await LoadQuestionsAsync(state.PackId);
         var startedAt = clock.GetUtcNow();
-        var endsAt = startedAt + GameRules.QuestionDuration;
+        var endsAt = startedAt + _questionDuration;
 
         switch (await games.StartAsync(code, questions, startedAt, endsAt))
         {
@@ -68,7 +71,7 @@ public sealed class GameEngine(
         // Süre, cevabın sunucuya ulaştığı andan ölçülür.
         var now = clock.GetUtcNow();
         var correct = choice == question.CorrectIndex;
-        var points = GameRules.Points(correct, now - state.StartedAt, GameRules.QuestionDuration);
+        var points = GameRules.Points(correct, now - state.StartedAt, state.EndsAt - state.StartedAt);
 
         var result = await games.SubmitAnswerAsync(code, questionIndex, playerId, new StoredAnswer(choice, points), now);
         switch (result.Status)
@@ -170,7 +173,7 @@ public sealed class GameEngine(
                 var next = index + 1;
                 var question = await games.GetQuestionAsync(code, next) ?? throw new HubException("Soru bulunamadı.");
                 var startedAt = clock.GetUtcNow();
-                var endsAt = startedAt + GameRules.QuestionDuration;
+                var endsAt = startedAt + _questionDuration;
                 if (await games.StartQuestionAsync(code, next, startedAt, endsAt))
                 {
                     await AnnounceQuestionAsync(code, next, question, state.QuestionCount, startedAt, endsAt);

@@ -331,6 +331,28 @@ public sealed class GameFlowTests(FakeClockApi api) : IClassFixture<FakeClockApi
         Assert.Null(snapshot.Reveal!.Results.Single().Choice);
     }
 
+    [Fact]
+    public async Task QuestionDuration_ComesFromConfiguration()
+    {
+        await using var app = api.NewInstance()
+            .WithWebHostBuilder(builder => builder.UseSetting("Game:QuestionDuration", "00:00:05"));
+        await using var kit = new HubTestKit(app);
+        var pack = await CreatePackAsync("Kısa süre", [Math]);
+        var room = await kit.CreateRoomAsync(pack);
+        var host = await kit.ConnectToRoomAsync(room.Code, room.HostToken);
+        var player = await kit.JoinRestAsync(room.Code, "Ece");
+        await kit.ConnectToRoomAsync(room.Code, player.PlayerToken);
+
+        var started = HubTestKit.NextEvent<QuestionView>(host, nameof(IGameClient.QuestionStarted));
+        await host.InvokeAsync("StartGame", Ct);
+        var question = await started;
+        Assert.Equal(TimeSpan.FromSeconds(5), question.EndsAt - question.StartedAt);
+
+        var reveal = HubTestKit.NextEvent<RevealView>(host, nameof(IGameClient.QuestionRevealed));
+        Clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.Equal(0, (await reveal).Index);
+    }
+
     public ValueTask DisposeAsync() => _kit.DisposeAsync();
 
     private async Task<QuestionView> StartGameAsync(Game game)
