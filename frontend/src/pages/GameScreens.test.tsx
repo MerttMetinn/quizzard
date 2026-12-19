@@ -5,7 +5,7 @@ import type { QuestionView, RevealView, ScoreboardView } from '../api/game'
 import type { LobbyState } from '../api/rooms'
 import type { GameConnection } from '../realtime/gameHub'
 import { saveSession } from '../realtime/roomSession'
-import { FakeConnection } from '../test/fakeConnection'
+import { FakeConnection, joined } from '../test/fakeConnection'
 import { jsonResponse, renderApp } from '../test/render'
 
 let connection: FakeConnection
@@ -16,8 +16,8 @@ vi.mock('../realtime/gameHub', async (importOriginal) => ({
 }))
 
 const code = 'K7Q2M4'
-const ayse = { id: 'p-1', nickname: 'Ayşe' }
-const can = { id: 'p-2', nickname: 'Can' }
+const ayse = { id: 'p-1', nickname: 'Ayşe', connected: true }
+const can = { id: 'p-2', nickname: 'Can', connected: true }
 const playing: LobbyState = { code, packTitle: 'Bilim', phase: 'question', maxPlayers: 10, players: [ayse, can] }
 
 /** Sunucunun saati bu cihazınkinden bir saat GERİ: geri sayım yine de sunucuya göre doğru olmalı. */
@@ -59,7 +59,7 @@ describe('Oyun ekranları', () => {
   beforeEach(() => {
     localStorage.clear()
     connection = new FakeConnection()
-    connection.invoke.mockImplementation((method) => Promise.resolve(method === 'JoinRoom' ? playing : undefined))
+    connection.invoke.mockImplementation((method) => Promise.resolve(method === 'JoinRoom' ? joined(playing) : undefined))
   })
 
   afterEach(() => {
@@ -169,7 +169,7 @@ describe('Oyun ekranları', () => {
     it('sunucu reddederse nedenini gösterir', async () => {
       connection.invoke.mockImplementation((method) =>
         method === 'JoinRoom'
-          ? Promise.resolve(playing)
+          ? Promise.resolve(joined(playing))
           : Promise.reject(new Error("An unexpected error occurred invoking 'SubmitAnswer'. HubException: Süre doldu.")),
       )
       renderApp(`/oda/${code}`)

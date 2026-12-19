@@ -220,7 +220,7 @@ public sealed class GameStore(IConnectionMultiplexer redis)
     {
         RedisKey[] keys =
         [
-            RoomStore.RoomKey(code), RoomStore.PlayersKey(code), RoomStore.NicknamesKey(code),
+            RoomStore.RoomKey(code), RoomStore.PlayersKey(code), RoomStore.NicknamesKey(code), RoomStore.OnlineKey(code),
             QuestionsKey(code), AnswersKey(code), ScoresKey(code),
         ];
         foreach (var key in keys)

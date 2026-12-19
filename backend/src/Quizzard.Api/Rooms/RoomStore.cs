@@ -35,6 +35,7 @@ internal sealed record StoredPlayer(string Nickname, string TokenHash, DateTimeO
 ///   <item><c>room:{KOD}</c> — hash: <c>packId</c>, <c>packTitle</c>, <c>hostTokenHash</c>, <c>phase</c>, <c>createdAt</c></item>
 ///   <item><c>room:{KOD}:players</c> — hash: oyuncu kimliği → <see cref="StoredPlayer"/> (JSON)</item>
 ///   <item><c>room:{KOD}:nicknames</c> — hash: küçük harfe çevrilmiş takma ad → oyuncu kimliği</item>
+///   <item><c>room:{KOD}:online</c> — hash: oyuncu kimliği → açık hub bağlantısı sayısı (yalnızca bağlı olanlar)</item>
 /// </list>
 /// Süslü parantez Redis "hash tag"idir: bir odanın üç anahtarı Redis Cluster'da da aynı düğüme düşer,
 /// böylece tek bir betikte birlikte işlenebilir. Üç anahtar da <see cref="IdleTtl"/> sonra kendiliğinden
@@ -66,9 +67,37 @@ public sealed class RoomStore(IConnectionMultiplexer redis, TimeProvider clock)
         return 'ok'
         """;
 
+    /// <summary>
+    /// Bağlantı sayacı: aynı oyuncu iki sekmeden bağlı olabilir; sayı 0'a inince oyuncu "kopuk" sayılır ve
+    /// alan silinir. Artırma, silme ve süre yenileme tek betikte: arada başka bir bağlantı araya giremez.
+    /// </summary>
+    private const string PresenceScript = """
+        local n = redis.call('HINCRBY', KEYS[1], ARGV[1], ARGV[2])
+        if n <= 0 then redis.call('HDEL', KEYS[1], ARGV[1]) end
+        redis.call('EXPIRE', KEYS[1], ARGV[3])
+        return n
+        """;
+
     public static RedisKey RoomKey(string code) => $"room:{{{code}}}";
     public static RedisKey PlayersKey(string code) => $"room:{{{code}}}:players";
     public static RedisKey NicknamesKey(string code) => $"room:{{{code}}}:nicknames";
+    public static RedisKey OnlineKey(string code) => $"room:{{{code}}}:online";
+
+    /// <summary>Oyuncunun bir bağlantısı açıldı. Oyuncu bununla "bağlı" hâle geldiyse <c>true</c>.</summary>
+    public async Task<bool> PlayerConnectedAsync(string code, Guid playerId) =>
+        await ChangePresenceAsync(code, playerId, +1) == 1;
+
+    /// <summary>Oyuncunun bir bağlantısı kapandı. Oyuncunun hiç bağlantısı kalmadıysa <c>true</c>.</summary>
+    public async Task<bool> PlayerDisconnectedAsync(string code, Guid playerId) =>
+        await ChangePresenceAsync(code, playerId, -1) <= 0;
+
+    /// <summary>Şu an en az bir açık bağlantısı olan oyuncular.</summary>
+    public async Task<HashSet<Guid>> GetConnectedPlayersAsync(string code) =>
+        [.. (await redis.GetDatabase().HashKeysAsync(OnlineKey(code))).Select(k => Guid.Parse(k.ToString()))];
+
+    private async Task<long> ChangePresenceAsync(string code, Guid playerId, int delta) =>
+        (long)(await redis.GetDatabase().ScriptEvaluateAsync(
+            PresenceScript, [OnlineKey(code)], [playerId.ToString(), delta, (long)IdleTtl.TotalSeconds]));
 
     /// <summary>Yeni oda açar; dönen host token'ı yalnızca çağırana verilir, Redis'te hash'i durur.</summary>
     public async Task<(string Code, string HostToken)> CreateAsync(Guid packId, string packTitle)
@@ -171,7 +200,8 @@ public sealed class RoomStore(IConnectionMultiplexer redis, TimeProvider clock)
         var db = redis.GetDatabase();
         var roomTask = db.HashGetAllAsync(RoomKey(code));
         var playersTask = db.HashGetAllAsync(PlayersKey(code));
-        await Task.WhenAll(roomTask, playersTask);
+        var onlineTask = db.HashKeysAsync(OnlineKey(code));
+        await Task.WhenAll(roomTask, playersTask, onlineTask);
 
         var room = roomTask.Result.ToStringDictionary();
         if (room.Count == 0)
@@ -179,10 +209,11 @@ public sealed class RoomStore(IConnectionMultiplexer redis, TimeProvider clock)
             return null;
         }
 
+        var online = onlineTask.Result.Select(k => k.ToString()).ToHashSet();
         var players = playersTask.Result
             .Select(e => (Id: Guid.Parse(e.Name.ToString()), Player: JsonSerializer.Deserialize<StoredPlayer>(e.Value.ToString())!))
             .OrderBy(p => p.Player.JoinedAt)
-            .Select(p => new LobbyPlayer(p.Id, p.Player.Nickname))
+            .Select(p => new LobbyPlayer(p.Id, p.Player.Nickname, online.Contains(p.Id.ToString())))
             .ToList();
 
         return new LobbyState(
@@ -213,6 +244,7 @@ public sealed class RoomStore(IConnectionMultiplexer redis, TimeProvider clock)
         transaction.AddCondition(Condition.HashExists(PlayersKey(code), playerId.ToString()));
         _ = transaction.HashDeleteAsync(PlayersKey(code), playerId.ToString());
         _ = transaction.HashDeleteAsync(NicknamesKey(code), NicknameKey(player.Nickname));
+        _ = transaction.HashDeleteAsync(OnlineKey(code), playerId.ToString());
         return await transaction.ExecuteAsync();
     }
 

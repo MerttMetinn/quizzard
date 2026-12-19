@@ -18,6 +18,8 @@ export interface JoinRoomResponse {
 export interface LobbyPlayer {
   id: string
   nickname: string
+  /** Şu an açık bir canlı bağlantısı var mı; yoksa host ekranında soluk görünür. */
+  connected: boolean
 }
 
 export interface LobbyState {

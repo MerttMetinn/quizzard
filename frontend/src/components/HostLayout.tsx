@@ -5,6 +5,8 @@ export interface HostPlayer {
   id: string
   name: string
   answered: boolean
+  /** false: bağlantısı koptu (telefon kilitlendi, sayfa kapandı); tasviri soluk görünür, puanı durur. */
+  connected?: boolean
 }
 
 interface HostLayoutProps {
@@ -40,9 +42,21 @@ export function HostLayout({ title, roomCode, players, playersLabel, onPlayerCli
         <Stage as="main" lightUp className="host__perde">
           {children}
         </Stage>
-        <ul className="host__oyuncular" aria-label={playersLabel ?? `Oyuncular: ${answered}/${players.length} cevapladı`}>
+        <ul
+          className="host__oyuncular"
+          aria-label={playersLabel ?? `Oyuncular: ${answered}/${players.length} cevapladı`}
+        >
           {players.map((player) => (
-            <li key={player.id} className={player.answered ? 'oyuncu oyuncu--cevapladi' : 'oyuncu'}>
+            <li
+              key={player.id}
+              className={[
+                'oyuncu',
+                player.answered && 'oyuncu--cevapladi',
+                player.connected === false && 'oyuncu--kopuk',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
               {onPlayerClick ? (
                 <button
                   type="button"
@@ -59,6 +73,7 @@ export function HostLayout({ title, roomCode, players, playersLabel, onPlayerCli
                   <span className="oyuncu__ad">
                     {player.name}
                     {player.answered && <span className="sr-only"> (cevapladı)</span>}
+                    {player.connected === false && <span className="sr-only"> (bağlantı koptu)</span>}
                   </span>
                 </>
               )}

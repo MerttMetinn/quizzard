@@ -1,6 +1,8 @@
 // Oyun olaylarının tipleri — backend: Game/GameContracts.cs ile elle senkron.
 // Tarihler SignalR JSON'unda ISO metni olarak gelir.
 
+import type { LobbyState } from './rooms'
+
 /** Yeni soru (doğru cevap olmadan). */
 export interface QuestionView {
   index: number
@@ -59,4 +61,22 @@ export interface ScoreboardView {
   total: number
   isFinal: boolean
   standings: Standing[]
+}
+
+/** Odaya (yeniden) bağlanınca oyunun o anki aşaması; kaldığı yerden devam etmek için. */
+export interface GameSnapshot {
+  phase: 'question' | 'reveal' | 'scoreboard' | 'podium'
+  question: QuestionView | null
+  answeredIds: string[]
+  /** Oyuncu bu soruyu cevapladıysa seçtiği şık (host için hep null). */
+  myChoice: number | null
+  reveal: RevealView | null
+  scoreboard: ScoreboardView | null
+  myScore: number
+}
+
+/** JoinRoom'un cevabı: lobi ve oyun sürüyorsa anlık görüntüsü. */
+export interface RoomSnapshot {
+  lobby: LobbyState
+  game: GameSnapshot | null
 }

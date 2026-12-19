@@ -18,11 +18,18 @@ namespace Quizzard.Api.Tests;
 /// </summary>
 public sealed class FakeClockApi : IAsyncDisposable
 {
+    private readonly QuizzardApiFactory _factory;
+
     public FakeClockApi(QuizzardApiFactory factory)
     {
-        App = factory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock)));
+        _factory = factory;
+        App = NewInstance();
     }
+
+    /// <summary>Aynı saat ve aynı Redis/Postgres ile ayrı bir API süreci (ör. yeniden başlatmayı taklit için).</summary>
+    public WebApplicationFactory<Program> NewInstance() =>
+        _factory.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock)));
 
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 19, 20, 0, 0, TimeSpan.Zero));
 
@@ -204,6 +211,126 @@ public sealed class GameFlowTests(FakeClockApi api) : IClassFixture<FakeClockApi
         Assert.All((await reveal).Results, r => Assert.Equal(0, r.Score));
     }
 
+    [Fact]
+    public async Task Rejoining_MidGame_ReturnsTheCurrentPhase_WithOwnAnswerAndScore()
+    {
+        var game = await StartRoomAsync([Math, Sky], "Ayşe", "Can");
+        var q0 = await StartGameAsync(game);
+        Clock.Advance(TimeSpan.FromSeconds(5));
+        await game.Players[0].InvokeAsync("SubmitAnswer", 0, CorrectIndex(q0), Ct);
+
+        // Sayfa yenilendi: aynı token'la yeni bağlantı.
+        var again = await _kit.ConnectAsync();
+        var snapshot = (await again.InvokeAsync<RoomSnapshot>("JoinRoom", game.Code, game.Tokens[0], Ct)).Game!;
+        Assert.Equal(GamePhase.Question, snapshot.Phase);
+        Assert.Equal((0, q0.Text, q0.EndsAt), (snapshot.Question!.Index, snapshot.Question.Text, snapshot.Question.EndsAt));
+        Assert.Equal(Clock.GetUtcNow(), snapshot.Question.ServerTime);
+        Assert.Equal(CorrectIndex(q0), snapshot.MyChoice);
+        Assert.Equal(875, snapshot.MyScore);
+        Assert.Equal([game.PlayerIds[0]], snapshot.AnsweredIds);
+
+        // Host da yenileyince kimin cevapladığını görür; kendi cevabı/puanı yoktur.
+        var host = await _kit.ConnectAsync();
+        var hostSnapshot = (await host.InvokeAsync<RoomSnapshot>("JoinRoom", game.Code, game.HostToken, Ct)).Game!;
+        Assert.Equal((null, 0), (hostSnapshot.MyChoice, hostSnapshot.MyScore));
+        Assert.Equal([game.PlayerIds[0]], hostSnapshot.AnsweredIds);
+
+        var reveal = HubTestKit.NextEvent<RevealView>(game.Host, nameof(IGameClient.QuestionRevealed));
+        await game.Host.InvokeAsync("NextStep", Ct);
+        await reveal;
+        var late = await _kit.ConnectAsync();
+        var revealSnapshot = (await late.InvokeAsync<RoomSnapshot>("JoinRoom", game.Code, game.Tokens[1], Ct)).Game!;
+        Assert.Equal(CorrectIndex(q0), revealSnapshot.Reveal!.CorrectIndex);
+
+        await NextAsync<ScoreboardView>(game, nameof(IGameClient.ScoreboardShown));
+        var latest = await _kit.ConnectAsync();
+        var boardSnapshot = (await latest.InvokeAsync<RoomSnapshot>("JoinRoom", game.Code, game.Tokens[0], Ct)).Game!;
+        Assert.Equal((GamePhase.Scoreboard, 875), (boardSnapshot.Phase, boardSnapshot.MyScore));
+        Assert.Equal("Ayşe", boardSnapshot.Scoreboard!.Standings[0].Nickname);
+    }
+
+    [Fact]
+    public async Task DisconnectedPlayer_IsMarked_KeepsTheirScore_AndDoesNotHoldUpTheQuestion()
+    {
+        var game = await StartRoomAsync([Math, Sky], "Ece", "Mert");
+        var q0 = await StartGameAsync(game);
+        await game.Players[0].InvokeAsync("SubmitAnswer", 0, CorrectIndex(q0), Ct);
+
+        // Mert'in telefonu kilitlendi: Ece zaten cevapladığı için soru süre dolmadan kapanır.
+        var marked = HubTestKit.NextEvent<LobbyState>(
+            game.Host, nameof(IGameClient.LobbyUpdated), l => l.Players.Any(p => !p.Connected));
+        var reveal = HubTestKit.NextEvent<RevealView>(game.Host, nameof(IGameClient.QuestionRevealed));
+        await game.Players[1].StopAsync(Ct);
+
+        var lobby = await marked;
+        Assert.False(lobby.Players.Single(p => p.Id == game.PlayerIds[1]).Connected);
+        Assert.True(lobby.Players.Single(p => p.Id == game.PlayerIds[0]).Connected);
+        Assert.Equal(0, (await reveal).Index);
+
+        // Ece kopar ve döner: puanı yerinde, host ekranında yeniden bağlı.
+        var back = HubTestKit.NextEvent<LobbyState>(
+            game.Host, nameof(IGameClient.LobbyUpdated), l => l.Players.All(p => p.Id != game.PlayerIds[0] || p.Connected));
+        await game.Players[0].StopAsync(Ct);
+        var again = await _kit.ConnectAsync();
+        var snapshot = (await again.InvokeAsync<RoomSnapshot>("JoinRoom", game.Code, game.Tokens[0], Ct)).Game!;
+        Assert.Equal(1000, snapshot.MyScore);
+        await back;
+    }
+
+    [Fact]
+    public async Task AfterAnApiRestart_RejoiningRestoresTheQuestionTimer()
+    {
+        // 1. süreç: oyun başlar, sonra süreç "çöker" (zamanlayıcı bellekteydi, kaybolur).
+        var before = api.NewInstance();
+        await using var kitBefore = new HubTestKit(before);
+        var pack = await CreatePackAsync("Yeniden başlatma", [Math, Sky]);
+        var room = await kitBefore.CreateRoomAsync(pack);
+        var host = await kitBefore.ConnectToRoomAsync(room.Code, room.HostToken);
+        var player = await kitBefore.JoinRestAsync(room.Code, "Deniz");
+        await kitBefore.ConnectToRoomAsync(room.Code, player.PlayerToken);
+        var started = HubTestKit.NextEvent<QuestionView>(host, nameof(IGameClient.QuestionStarted));
+        await host.InvokeAsync("StartGame", Ct);
+        await started;
+        Clock.Advance(TimeSpan.FromSeconds(5));
+        await before.DisposeAsync();
+
+        // 2. süreç: host kendiliğinden yeniden bağlanır; kalan 15 saniyeye zamanlayıcı yeniden kurulur.
+        await using var after = api.NewInstance();
+        await using var kitAfter = new HubTestKit(after);
+        var hostAgain = await kitAfter.ConnectAsync();
+        var snapshot = (await hostAgain.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, room.HostToken, Ct)).Game!;
+        Assert.Equal(GamePhase.Question, snapshot.Phase);
+
+        var reveal = HubTestKit.NextEvent<RevealView>(hostAgain, nameof(IGameClient.QuestionRevealed));
+        Clock.Advance(TimeSpan.FromSeconds(15));
+        Assert.Equal(0, (await reveal).Index);
+    }
+
+    [Fact]
+    public async Task Rejoining_AfterTheQuestionTimeRanOutWhileTheApiWasDown_ClosesTheQuestion()
+    {
+        var before = api.NewInstance();
+        await using var kitBefore = new HubTestKit(before);
+        var pack = await CreatePackAsync("Süresi dolan", [Math]);
+        var room = await kitBefore.CreateRoomAsync(pack);
+        var host = await kitBefore.ConnectToRoomAsync(room.Code, room.HostToken);
+        var player = await kitBefore.JoinRestAsync(room.Code, "Selin");
+        await kitBefore.ConnectToRoomAsync(room.Code, player.PlayerToken);
+        var started = HubTestKit.NextEvent<QuestionView>(host, nameof(IGameClient.QuestionStarted));
+        await host.InvokeAsync("StartGame", Ct);
+        await started;
+        await before.DisposeAsync();
+        Clock.Advance(GameRules.QuestionDuration + TimeSpan.FromSeconds(1));
+
+        await using var after = api.NewInstance();
+        await using var kitAfter = new HubTestKit(after);
+        var playerAgain = await kitAfter.ConnectAsync();
+        var snapshot = (await playerAgain.InvokeAsync<RoomSnapshot>("JoinRoom", room.Code, player.PlayerToken, Ct)).Game!;
+
+        Assert.Equal(GamePhase.Reveal, snapshot.Phase);
+        Assert.Null(snapshot.Reveal!.Results.Single().Choice);
+    }
+
     public ValueTask DisposeAsync() => _kit.DisposeAsync();
 
     private async Task<QuestionView> StartGameAsync(Game game)
@@ -228,7 +355,8 @@ public sealed class GameFlowTests(FakeClockApi api) : IClassFixture<FakeClockApi
         return (await pack.Content.ReadFromJsonAsync<PackDetailResponse>(Ct))!.Id;
     }
 
-    private sealed record Game(HubConnection Host, List<HubConnection> Players, List<Guid> PlayerIds);
+    private sealed record Game(
+        string Code, string HostToken, HubConnection Host, List<HubConnection> Players, List<Guid> PlayerIds, List<string> Tokens);
 
     private async Task<Game> StartRoomAsync(SaveQuestionRequest[] questions, params string[] nicknames)
     {
@@ -238,14 +366,16 @@ public sealed class GameFlowTests(FakeClockApi api) : IClassFixture<FakeClockApi
         var host = await _kit.ConnectToRoomAsync(room.Code, room.HostToken);
         var players = new List<HubConnection>();
         var ids = new List<Guid>();
+        var tokens = new List<string>();
         foreach (var nickname in nicknames)
         {
             var player = await _kit.JoinRestAsync(room.Code, nickname);
             players.Add(await _kit.ConnectToRoomAsync(room.Code, player.PlayerToken));
             ids.Add(player.PlayerId);
+            tokens.Add(player.PlayerToken);
         }
 
-        return new Game(host, players, ids);
+        return new Game(room.Code, room.HostToken, host, players, ids, tokens);
     }
 
     private static async Task AssertRejectedAsync(HubConnection connection, int questionIndex, int choice, string reason)

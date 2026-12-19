@@ -84,9 +84,60 @@ public sealed class GameEngine(
         }
 
         await Room(code).AnswerProgress(new AnswerProgress(questionIndex, playerId, result.Answered, result.Players));
-        if (result.Answered >= result.Players)
+        if (result.Answered >= result.Players || await AllConnectedAnsweredAsync(code, questionIndex))
         {
             await EndQuestionAsync(code, questionIndex);
+        }
+    }
+
+    /// <summary>
+    /// Bir oyuncunun bağlantısı koptu: kalan bağlı oyuncuların hepsi zaten cevapladıysa soru beklemeden kapanır.
+    /// Kopan oyuncunun puanı ve kaydı durur; dönünce kaldığı yerden devam eder.
+    /// </summary>
+    public async Task PlayerLeftAsync(string code)
+    {
+        var state = await games.GetStateAsync(code);
+        if (state?.Phase == GamePhase.Question && await AllConnectedAnsweredAsync(code, state.QuestionIndex))
+        {
+            await EndQuestionAsync(code, state.QuestionIndex);
+        }
+    }
+
+    /// <summary>Odaya (yeniden) bağlanan için oyunun o anki aşaması; lobideyse <c>null</c>.</summary>
+    public async Task<GameSnapshot?> GetSnapshotAsync(string code, Guid? playerId)
+    {
+        var state = await games.GetStateAsync(code);
+        if (state is null || state.Phase == GamePhase.Lobby)
+        {
+            return null;
+        }
+
+        if (state.Phase == GamePhase.Question && await ResumeTimerAsync(code, state))
+        {
+            // Süresi API kapalıyken dolmuş: soru şimdi kapandı, güncel aşama yeniden okunur.
+            state = (await games.GetStateAsync(code))!;
+        }
+
+        var index = state.QuestionIndex;
+        var scores = await games.GetScoresAsync(code);
+        var myScore = playerId is { } me ? scores.GetValueOrDefault(me) : 0;
+
+        switch (state.Phase)
+        {
+            case GamePhase.Question or GamePhase.Reveal:
+                var question = (await games.GetQuestionAsync(code, index))!;
+                var view = new QuestionView(
+                    index, state.QuestionCount, question.Category, question.Text, question.Choices,
+                    state.StartedAt, state.EndsAt, clock.GetUtcNow());
+                var answers = await games.GetAnswersAsync(code, index);
+                int? myChoice = playerId is { } id && answers.TryGetValue(id, out var mine) ? mine.Choice : null;
+                var reveal = state.Phase == GamePhase.Reveal ? await BuildRevealAsync(code, index, question) : null;
+                return new GameSnapshot(state.Phase, view, [.. answers.Keys], myChoice, reveal, null, myScore);
+
+            default:
+                var isFinal = state.Phase == GamePhase.Podium;
+                var scoreboard = await BuildScoreboardAsync(code, index, state.QuestionCount, isFinal);
+                return new GameSnapshot(state.Phase, null, [], null, null, scoreboard, myScore);
         }
     }
 
@@ -185,6 +236,35 @@ public sealed class GameEngine(
         CancelTimer(code);
 
         var question = (await games.GetQuestionAsync(code, index))!;
+        await Room(code).QuestionRevealed(await BuildRevealAsync(code, index, question));
+        return true;
+    }
+
+    /// <summary>
+    /// Zamanlayıcı bellekte (ADR 0003, karar 6): API yeniden başlarsa açık sorunun zamanlayıcısı kaybolur.
+    /// Biri (yeniden) bağlandığında onarılır: süre dolmuşsa soru kapanır (<c>true</c>), dolmamışsa kalan
+    /// süreye yeni zamanlayıcı kurulur. Yeniden başlayan API'ye istemciler kendiliğinden bağlandığı için
+    /// bu, kopukluktan sonra ilk bağlantıda olur.
+    /// </summary>
+    private async Task<bool> ResumeTimerAsync(string code, GameState state)
+    {
+        var remaining = state.EndsAt - clock.GetUtcNow();
+        if (remaining <= TimeSpan.Zero)
+        {
+            await EndQuestionAsync(code, state.QuestionIndex);
+            return true;
+        }
+
+        if (!_timers.ContainsKey(code))
+        {
+            ScheduleTimer(code, state.QuestionIndex, remaining);
+        }
+
+        return false;
+    }
+
+    private async Task<RevealView> BuildRevealAsync(string code, int index, StoredQuestion question)
+    {
         var answers = await games.GetAnswersAsync(code, index);
         var scores = await games.GetScoresAsync(code);
         var players = (await rooms.GetLobbyAsync(code))?.Players ?? [];
@@ -201,8 +281,20 @@ public sealed class GameEngine(
                 : new PlayerResult(p.Id, null, false, 0, scores.GetValueOrDefault(p.Id)))
             .ToList();
 
-        await Room(code).QuestionRevealed(new RevealView(index, question.CorrectIndex, distribution, results));
-        return true;
+        return new RevealView(index, question.CorrectIndex, distribution, results);
+    }
+
+    // Bağlı oyuncuların hepsi cevapladı mı? Telefonu kilitlenen biri yüzünden herkes 20 saniye beklemesin.
+    private async Task<bool> AllConnectedAnsweredAsync(string code, int index)
+    {
+        var connected = await rooms.GetConnectedPlayersAsync(code);
+        if (connected.Count == 0)
+        {
+            return false;
+        }
+
+        var answers = await games.GetAnswersAsync(code, index);
+        return connected.All(answers.ContainsKey);
     }
 
     public void Dispose()

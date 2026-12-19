@@ -28,6 +28,7 @@ export function HostGame({ lobby, game, busy, error, onNext, onPlayAgain }: Host
     id: p.id,
     name: p.nickname,
     answered: answeredIds.includes(p.id),
+    connected: p.connected,
   }))
 
   const controls = (label: string) => (
