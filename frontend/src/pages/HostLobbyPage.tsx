@@ -8,13 +8,20 @@ import { Button } from '../components/ui/Button'
 import { buttonClass } from '../components/ui/buttonClass'
 import { Stage } from '../components/ui/Stage'
 import { loadSession } from '../realtime/roomSession'
-import { useLobby } from '../realtime/useLobby'
+import { useRoom } from '../realtime/useRoom'
+import { useSound } from '../sound/useSound'
+import { HostGame } from './HostGame'
 
-/** Büyük ekran lobisi: oda kodu, QR, katılanlar (kuklalar) ve "Başlat". */
+/** Büyük ekran: lobide oda kodu, QR, katılanlar (kuklalar) ve "Başlat"; oyun başlayınca soru ekranı. */
 export function HostLobbyPage() {
   const { code = '' } = useParams()
   const [hostSession] = useState(() => loadSession(code, 'host'))
-  const { lobby, status, error, kick, start } = useLobby(hostSession)
+  const { play } = useSound()
+  const { lobby, game, status, error, kick, start, next } = useRoom(hostSession, {
+    onGameEvent: (view) => {
+      if (view.phase === 'scoreboard' && view.scoreboard.isFinal) play('tur-sonu')
+    },
+  })
   const [toKick, setToKick] = useState<LobbyPlayer | null>(null)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -39,10 +46,6 @@ export function HostLobbyPage() {
     )
   }
 
-  const joinUrl = `${window.location.origin}/katil/${lobby.code}`
-  const players = lobby.players.map((p) => ({ id: p.id, name: p.nickname, answered: true }))
-  const started = lobby.phase !== 'lobby'
-
   async function run(action: () => Promise<void>) {
     setBusy(true)
     setActionError(null)
@@ -54,6 +57,17 @@ export function HostLobbyPage() {
       setBusy(false)
     }
   }
+
+  if (lobby.phase !== 'lobby') {
+    return <HostGame lobby={lobby} game={game} busy={busy} error={actionError} onNext={() => void run(next)} />
+  }
+
+  const joinUrl = `${window.location.origin}/katil/${lobby.code}`
+  const players = lobby.players.map((p) => ({
+    id: p.id,
+    name: p.nickname,
+    answered: true,
+  }))
 
   async function confirmKick() {
     if (!toKick) return
@@ -67,40 +81,33 @@ export function HostLobbyPage() {
       roomCode={lobby.code}
       players={players}
       playersLabel={`Katılan oyuncular: ${lobby.players.length}/${lobby.maxPlayers}`}
-      onPlayerClick={started ? undefined : (p) => setToKick({ id: p.id, nickname: p.name })}
+      onPlayerClick={(p) => setToKick({ id: p.id, nickname: p.name })}
     >
-      {started ? (
-        <div className="lobi lobi--basladi">
-          <h1 className="host__soru">Oyun başladı!</h1>
-          <p className="lobi__durum">Soru ekranı yakında burada.</p>
+      <div className="lobi">
+        <div className="lobi__katil">
+          <p className="lobi__yonerge">Telefonundan katıl</p>
+          <h1 className="lobi__kod" aria-label={`Oda kodu: ${lobby.code.split('').join(' ')}`}>
+            {lobby.code}
+          </h1>
+          <p className="lobi__link">{joinUrl.replace(/^https?:\/\//, '')}</p>
         </div>
-      ) : (
-        <div className="lobi">
-          <div className="lobi__katil">
-            <p className="lobi__yonerge">Telefonundan katıl</p>
-            <h1 className="lobi__kod" aria-label={`Oda kodu: ${lobby.code.split('').join(' ')}`}>
-              {lobby.code}
-            </h1>
-            <p className="lobi__link">{joinUrl.replace(/^https?:\/\//, '')}</p>
-          </div>
-          <RoomQr value={joinUrl} label="Katılma linkinin QR kodu" className="lobi__qr" />
-          <div className="lobi__alt">
-            <p className="lobi__durum" aria-live="polite">
-              {lobby.players.length === 0
-                ? 'Oyuncular bekleniyor…'
-                : `${lobby.players.length}/${lobby.maxPlayers} oyuncu hazır`}
-            </p>
-            <Button onClick={() => void run(start)} disabled={busy || lobby.players.length === 0}>
-              Başlat
-            </Button>
-          </div>
-          {actionError && (
-            <p className="lobi__hata" role="alert">
-              {actionError}
-            </p>
-          )}
+        <RoomQr value={joinUrl} label="Katılma linkinin QR kodu" className="lobi__qr" />
+        <div className="lobi__alt">
+          <p className="lobi__durum" aria-live="polite">
+            {lobby.players.length === 0
+              ? 'Oyuncular bekleniyor…'
+              : `${lobby.players.length}/${lobby.maxPlayers} oyuncu hazır`}
+          </p>
+          <Button onClick={() => void run(start)} disabled={busy || lobby.players.length === 0}>
+            Başlat
+          </Button>
         </div>
-      )}
+        {actionError && (
+          <p className="lobi__hata" role="alert">
+            {actionError}
+          </p>
+        )}
+      </div>
       {toKick && (
         <ConfirmDialog
           title={`${toKick.nickname} çıkarılsın mı?`}

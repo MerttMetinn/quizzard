@@ -1,0 +1,185 @@
+import { useState, type ReactNode } from 'react'
+import type { PlateState } from '../components/ChoicePlates'
+import { ChoicePlates } from '../components/ChoicePlates'
+import { PlayerLayout } from '../components/PlayerLayout'
+import { Badge } from '../components/ui/Badge'
+import { useCountdown } from '../realtime/useCountdown'
+import type { GameView, TimedQuestion } from '../realtime/useRoom'
+
+interface PlayerGameProps {
+  game: GameView | null
+  playerId: string
+  nickname: string
+  /** Bilinen son toplam puan. */
+  score: number
+  onAnswer: (questionIndex: number, choiceIndex: number) => Promise<void>
+}
+
+/**
+ * Telefonda oyun. Şıklar harfli ve büyük: soru metni TV'de okunur, telefonda yalnızca harfe
+ * dokunmak yeter. Cevaptan sonra "cevabın alındı", soru kapanınca doğru/yanlış ve kazanılan puan.
+ */
+export function PlayerGame(props: PlayerGameProps) {
+  const { game, playerId } = props
+  if (!game) {
+    return (
+      <Message {...props} stage="Oyun sürüyor.">
+        Sıradaki soru bekleniyor…
+      </Message>
+    )
+  }
+
+  if (game.phase === 'scoreboard') {
+    const me = game.scoreboard.standings.find((s) => s.playerId === playerId)
+    return (
+      <Message {...props} stage={game.scoreboard.isFinal ? 'Oyun bitti!' : 'Skorlar TV’de.'}>
+        {me
+          ? `${game.scoreboard.standings.length} kişi içinde ${me.rank}. sıradasın · ${me.score} puan`
+          : 'Sıradaki soru bekleniyor…'}
+      </Message>
+    )
+  }
+
+  // key: her yeni soruda seçim ve hata durumu sıfırdan başlar.
+  return <PlayerRound key={game.question.index} {...props} game={game} />
+}
+
+interface PlayerRoundProps extends PlayerGameProps {
+  game: Extract<GameView, { phase: 'question' | 'reveal' }>
+}
+
+function PlayerRound({ game, playerId, nickname, score, onAnswer }: PlayerRoundProps) {
+  const [selected, setSelected] = useState<number | null>(null)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const { question } = game
+
+  async function choose(choiceIndex: number) {
+    setSelected(choiceIndex)
+    setSending(true)
+    setError(null)
+    try {
+      await onAnswer(question.index, choiceIndex)
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : 'Cevap gönderilemedi.'
+      setError(message)
+      // Cevap kaydedilmediyse seçim geri alınır; süre dolduysa ya da zaten cevapladıysa denemenin anlamı yok.
+      if (!/zaten|Süre doldu|kabul edilmiyor/.test(message)) setSelected(null)
+    } finally {
+      setSending(false)
+    }
+  }
+
+  if (game.phase === 'reveal') {
+    const result = game.reveal.results.find((r) => r.playerId === playerId)
+    const correctIndex = game.reveal.correctIndex
+    const stateOf = (i: number): PlateState =>
+      i === correctIndex ? 'correct' : i === result?.choice ? 'wrong' : 'dimmed'
+    const verdict = !result || result.choice === null ? 'Süre doldu.' : result.correct ? 'Doğru!' : 'Yanlış!'
+
+    return (
+      <Round
+        nickname={nickname}
+        score={score}
+        question={question}
+        running={false}
+        status={<span role="status">{verdict}</span>}
+      >
+        <p className="oyun-sonuc" role="status">
+          {result?.correct ? `+${result.points} puan` : 'Bu sefer puan yok.'}
+        </p>
+        <ChoicePlates choices={question.choices} className="tasvirler--oda" label="Şıklar" disabled stateOf={stateOf} />
+      </Round>
+    )
+  }
+
+  const answered = selected !== null && !sending && error === null
+  const stateOf = (i: number): PlateState => (selected === null ? 'idle' : i === selected ? 'selected' : 'dimmed')
+
+  return (
+    <Round
+      nickname={nickname}
+      score={score}
+      question={question}
+      running
+      status={answered ? <span role="status">Cevabın alındı.</span> : null}
+    >
+      {error && (
+        <p className="lobi__hata" role="alert">
+          {error}
+        </p>
+      )}
+      <ChoicePlates
+        choices={question.choices}
+        className="tasvirler--oda"
+        label="Şıklar"
+        disabled={selected !== null}
+        stateOf={stateOf}
+        onSelect={(i) => void choose(i)}
+      />
+    </Round>
+  )
+}
+
+interface RoundProps {
+  nickname: string
+  score: number
+  question: TimedQuestion
+  running: boolean
+  status: ReactNode
+  children: ReactNode
+}
+
+function Round({ nickname, score, question, running, status, children }: RoundProps) {
+  return (
+    <PlayerLayout
+      name={nickname}
+      status={<Badge tone="oda">{score} puan</Badge>}
+      stage={
+        <>
+          <div className="sayac">
+            <span>
+              Soru {question.index + 1}/{question.total}
+            </span>
+            {running ? <Countdown question={question} /> : <span className="sayi">0 sn</span>}
+          </div>
+          <p className="oyun-soru">{question.text}</p>
+          <p className="oyun-durum">{status}</p>
+        </>
+      }
+    >
+      {children}
+    </PlayerLayout>
+  )
+}
+
+function Countdown({ question }: { question: TimedQuestion }) {
+  const seconds = useCountdown(question)
+  return (
+    <span className="sayi" role="timer" aria-label={`Kalan süre ${seconds} saniye`}>
+      {seconds} sn
+    </span>
+  )
+}
+
+function Message({
+  nickname,
+  score,
+  stage,
+  children,
+}: {
+  nickname: string
+  score: number
+  stage: string
+  children: ReactNode
+}) {
+  return (
+    <PlayerLayout
+      name={nickname}
+      status={<Badge tone="oda">{score} puan</Badge>}
+      stage={<h1 className="soru__metin">{stage}</h1>}
+    >
+      <p className="oyun-sonuc">{children}</p>
+    </PlayerLayout>
+  )
+}

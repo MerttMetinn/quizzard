@@ -14,8 +14,10 @@ public sealed record QuestionView(
     DateTimeOffset EndsAt,
     DateTimeOffset ServerTime);
 
-/// <summary>Kaç kişinin cevapladığı (kimin ne dediği değil).</summary>
-public sealed record AnswerProgress(int QuestionIndex, int Answered, int Players);
+/// <summary>
+/// Biri cevapladı: kim olduğu (host ekranında kuklası kalksın diye) ve toplam sayı. Ne dediği değil.
+/// </summary>
+public sealed record AnswerProgress(int QuestionIndex, Guid PlayerId, int Answered, int Players);
 
 /// <summary>Bir oyuncunun bu sorudaki sonucu. Cevap vermediyse <see cref="Choice"/> boştur.</summary>
 public sealed record PlayerResult(Guid PlayerId, int? Choice, bool Correct, int Points, int Score);

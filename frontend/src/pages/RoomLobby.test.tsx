@@ -1,28 +1,11 @@
-import { act, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LobbyState } from '../api/rooms'
 import type { GameConnection } from '../realtime/gameHub'
 import { loadSession, saveSession } from '../realtime/roomSession'
+import { FakeConnection } from '../test/fakeConnection'
 import { jsonResponse, renderApp } from '../test/render'
-
-/** Sunucu yerine geçen sahte hub bağlantısı: testler olay tetikler, çağrılan metotları okur. */
-class FakeConnection {
-  handlers = new Map<string, (...args: never[]) => void>()
-  invoke: Mock<(method: string, ...args: unknown[]) => Promise<unknown>> = vi.fn()
-  on(event: string, handler: (...args: never[]) => void) {
-    this.handlers.set(event, handler)
-  }
-  off(event: string) {
-    this.handlers.delete(event)
-  }
-  start = vi.fn(() => Promise.resolve())
-  stop = vi.fn(() => Promise.resolve())
-  onreconnected() {}
-  emit(event: string, ...args: unknown[]) {
-    act(() => (this.handlers.get(event) as (...a: unknown[]) => void)(...args))
-  }
-}
 
 let connection: FakeConnection
 
@@ -89,8 +72,8 @@ describe('Oda lobisi', () => {
       await userEvent.click(start)
       expect(connection.invoke).toHaveBeenLastCalledWith('StartGame')
 
-      connection.emit('LobbyUpdated', lobby([ayse, can], 'playing'))
-      expect(screen.getByRole('heading', { name: 'Oyun başladı!' })).toBeInTheDocument()
+      connection.emit('LobbyUpdated', lobby([ayse, can], 'question'))
+      expect(screen.queryByRole('button', { name: 'Başlat' })).not.toBeInTheDocument()
     })
 
     it('onay alarak bir oyuncuyu çıkarır', async () => {
@@ -183,17 +166,6 @@ describe('Oda lobisi', () => {
       expect(await screen.findByRole('status')).toHaveTextContent('Host seni lobiden çıkardı.')
       expect(router.state.location.pathname).toBe(`/katil/${code}`)
       expect(loadSession(code, 'player')).toBeNull()
-    })
-
-    it('oyun başlayınca haber verir', async () => {
-      saveSession({ role: 'player', code, token: 'player-token', playerId: 'p-1', nickname: 'Ayşe' })
-      connection.invoke.mockResolvedValue(lobby([ayse]))
-      renderApp(`/oda/${code}`)
-      await screen.findByText('(sen)')
-
-      connection.emit('LobbyUpdated', lobby([ayse], 'playing'))
-
-      expect(screen.getByRole('heading', { name: 'Oyun başladı!' })).toBeInTheDocument()
     })
 
     it('kimliği olmayan kişiyi katılma sayfasına yönlendirir', () => {

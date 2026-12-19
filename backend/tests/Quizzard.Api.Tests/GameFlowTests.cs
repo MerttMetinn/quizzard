@@ -60,7 +60,7 @@ public sealed class GameFlowTests(FakeClockApi api) : IClassFixture<FakeClockApi
         Clock.Advance(TimeSpan.FromSeconds(5));
         var progress = HubTestKit.NextEvent<AnswerProgress>(game.Host, nameof(IGameClient.AnswerProgress));
         await game.Players[0].InvokeAsync("SubmitAnswer", 0, CorrectIndex(q0), Ct);
-        Assert.Equal(new AnswerProgress(0, 1, 2), await progress);
+        Assert.Equal(new AnswerProgress(0, game.PlayerIds[0], 1, 2), await progress);
 
         // Can 10. saniyede yanlış; herkes cevapladığı için süre beklenmeden cevap gösterilir.
         Clock.Advance(TimeSpan.FromSeconds(5));

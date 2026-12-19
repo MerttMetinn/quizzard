@@ -83,7 +83,7 @@ public sealed class GameEngine(
                 throw new HubException("Bu soruyu zaten cevapladın.");
         }
 
-        await Room(code).AnswerProgress(new AnswerProgress(questionIndex, result.Answered, result.Players));
+        await Room(code).AnswerProgress(new AnswerProgress(questionIndex, playerId, result.Answered, result.Players));
         if (result.Answered >= result.Players)
         {
             await EndQuestionAsync(code, questionIndex);

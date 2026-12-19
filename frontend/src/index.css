@@ -497,6 +497,16 @@ li:nth-child(4n + 4) > .tasvir {
   filter: var(--golge-bitisik);
 }
 
+/* Cevap gösterimi telefonda da TV'deki gibi okunur: doğru şık yeşil deri, yanlış seçim kızıl. */
+.tasvirler--oda .tasvir--dogru {
+  --deri: var(--dogru);
+  filter: var(--golge-bitisik);
+}
+
+.tasvirler--oda .tasvir--yanlis {
+  --deri: var(--kizil-koyu);
+}
+
 /* ------------------------------------------------------------------ */
 /* Form alanı                                                         */
 /* ------------------------------------------------------------------ */
@@ -1242,6 +1252,98 @@ textarea:focus-visible {
 
 .oyuncu-ekran__eylem .tasvir {
   min-height: 4.5rem;
+  font-size: var(--fs-3);
+}
+
+/* ------------------------------------------------------------------ */
+/* Oyun (#30): host'un "Sonraki" düğmesi, cevap dağılımı, ara skor      */
+/* ------------------------------------------------------------------ */
+
+/* Şıkkın sağındaki bilgi (cevap gösteriminde "3 kişi"). */
+.tasvir__ek {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.host__tasvirler .tasvir--dogru .tasvir__ek,
+.host__tasvirler .tasvir--soluk .tasvir__ek {
+  font-size: calc(var(--host-birim) * 2.2);
+}
+
+.oyun__alt {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-4);
+}
+
+.oyun__alt .btn {
+  font-size: calc(var(--host-birim) * 2.2);
+  padding: calc(var(--host-birim) * 0.9) calc(var(--host-birim) * 3);
+}
+
+.skor {
+  grid-row: 1 / 3;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--host-birim) * 2.4);
+}
+
+.skor__baslik {
+  margin: 0;
+  font-size: calc(var(--host-birim) * 5);
+}
+
+.skor__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: min(100%, calc(var(--host-birim) * 70));
+  display: grid;
+  gap: calc(var(--host-birim) * 0.8);
+  font-size: calc(var(--host-birim) * 2.6);
+  font-weight: 700;
+}
+
+.skor__liste li {
+  display: grid;
+  grid-template-columns: calc(var(--host-birim) * 4) 1fr auto;
+  align-items: baseline;
+  gap: calc(var(--host-birim) * 1.6);
+  padding-bottom: calc(var(--host-birim) * 0.6);
+  border-bottom: 2px dotted color-mix(in oklab, var(--murekkep) 35%, transparent);
+}
+
+.skor__derece {
+  font-family: var(--font-sahne);
+  font-weight: 400;
+}
+
+.skor__puan {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Telefon: soru metni küçük (TV'de okunur), durum satırı ve sonuç büyük. */
+.oyun-soru {
+  margin: var(--s-3) 0 0;
+  font-size: var(--fs-1);
+}
+
+.oyun-durum {
+  min-height: 1.5em;
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-3);
+  font-weight: 700;
+}
+
+.oyun-sonuc {
+  margin: 0 0 var(--s-4);
+  font-size: var(--fs-3);
+  font-weight: 700;
+  color: var(--safran);
+  text-align: center;
 }
 
 /* ------------------------------------------------------------------ */
