@@ -44,6 +44,13 @@ export interface Standing {
   nickname: string
   score: number
   rank: number
+  /** Bu sorudan önceki derece; büyükse oyuncu yükselmiştir. */
+  previousRank: number
+}
+
+/** Yükselen oyuncunun bu soruda kaç sıra çıktığı; yükselmediyse 0. */
+export function climb(standing: Standing): number {
+  return Math.max(0, standing.previousRank - standing.rank)
 }
 
 /** Ara skor; son sorudan sonra isFinal ile podyum. */

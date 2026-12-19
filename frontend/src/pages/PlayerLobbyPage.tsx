@@ -31,6 +31,7 @@ export function PlayerLobbyPage() {
 
   const { lobby, game, status, error, answer } = useRoom(playerSession, {
     onGameEvent: handleGameEvent,
+    onBackToLobby: () => setScore(0),
     onKicked: () => {
       clearSession(code, 'player')
       void navigate(`/katil/${code}`, {

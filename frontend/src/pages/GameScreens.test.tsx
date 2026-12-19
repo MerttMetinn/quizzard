@@ -6,7 +6,7 @@ import type { LobbyState } from '../api/rooms'
 import type { GameConnection } from '../realtime/gameHub'
 import { saveSession } from '../realtime/roomSession'
 import { FakeConnection } from '../test/fakeConnection'
-import { renderApp } from '../test/render'
+import { jsonResponse, renderApp } from '../test/render'
 
 let connection: FakeConnection
 
@@ -50,8 +50,8 @@ const scoreboard = (isFinal: boolean): ScoreboardView => ({
   total: 2,
   isFinal,
   standings: [
-    { playerId: 'p-1', nickname: 'Ayşe', score: 875, rank: 1 },
-    { playerId: 'p-2', nickname: 'Can', score: 0, rank: 2 },
+    { playerId: 'p-1', nickname: 'Ayşe', score: 875, rank: 1, previousRank: 1 },
+    { playerId: 'p-2', nickname: 'Can', score: 0, rank: 2, previousRank: 1 },
   ],
 })
 
@@ -64,6 +64,7 @@ describe('Oyun ekranları', () => {
 
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   describe('host (TV)', () => {
@@ -143,7 +144,7 @@ describe('Oyun ekranları', () => {
       expect(screen.getByRole('button', { name: 'Venüs' })).toHaveClass('tasvir--dogru')
 
       connection.emit('ScoreboardShown', scoreboard(false))
-      expect(screen.getByText('2 kişi içinde 1. sıradasın · 875 puan')).toBeInTheDocument()
+      expect(screen.getByText('1. sıradasın')).toBeInTheDocument()
 
       // Yeni soru: seçim sıfırlanır, şıklar yeniden açılır.
       connection.emit('QuestionStarted', question(1))
@@ -179,6 +180,99 @@ describe('Oyun ekranları', () => {
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Süre doldu.')
       expect(screen.queryByText('Cevabın alındı.')).not.toBeInTheDocument()
+    })
+  })
+  describe('skor ve podyum', () => {
+    const names = ['Ayşe', 'Can', 'Deniz', 'Ece', 'Mert', 'Selin', 'Tuna']
+    const standings = names.map((nickname, i) => ({
+      playerId: `p-${i + 1}`,
+      nickname,
+      score: 1000 - i * 100,
+      rank: i + 1,
+      // Can bu soruda 4.'lükten 2.'liğe çıktı.
+      previousRank: nickname === 'Can' ? 4 : i + 1,
+    }))
+    const board = (isFinal: boolean): ScoreboardView => ({ afterQuestion: 0, total: 2, isFinal, standings })
+
+    it('host ara skorda ilk 5i gösterir, sıra atlayanı vurgular', async () => {
+      saveSession({ role: 'host', code, token: 'host-token' })
+      renderApp(`/oda/${code}/host`)
+      await screen.findByText('Sıradaki aşama bekleniyor…')
+
+      connection.emit('ScoreboardShown', board(false))
+
+      const rows = within(screen.getByRole('list', { name: 'Sıralama' })).getAllByRole('listitem')
+      expect(rows).toHaveLength(5)
+      expect(rows[1]).toHaveClass('skor__satir--yukselen')
+      expect(within(rows[1]).getByLabelText('2 sıra yükseldi')).toBeInTheDocument()
+      expect(rows[0]).not.toHaveClass('skor__satir--yukselen')
+      expect(screen.getByText('ve 2 oyuncu daha')).toBeInTheDocument()
+    })
+
+    it('host oyun sonunda podyumu ve tüm sıralamayı gösterir, seçilen paketle yeni tur açar', async () => {
+      const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+        jsonResponse([{ id: 'pack-2', title: 'Tarih', description: null, questionCount: 8, createdAt: '' }]),
+      )
+      vi.stubGlobal('fetch', fetchMock)
+      saveSession({ role: 'host', code, token: 'host-token' })
+      renderApp(`/oda/${code}/host`)
+      await screen.findByText('Sıradaki aşama bekleniyor…')
+
+      connection.emit('ScoreboardShown', board(true))
+
+      expect(screen.getByRole('heading', { name: 'Oyun bitti!' })).toBeInTheDocument()
+      const podium = within(screen.getByRole('list', { name: 'Podyum' })).getAllByRole('listitem')
+      expect(podium.map((li) => li.textContent)).toEqual([
+        'Ayşe1000 puanDerece: 1',
+        'Can900 puanDerece: 2',
+        'Deniz800 puanDerece: 3',
+      ])
+      expect(within(screen.getByRole('list', { name: 'Tüm sıralama' })).getAllByRole('listitem')).toHaveLength(4)
+
+      await screen.findByRole('option', { name: 'Tarih' })
+      await userEvent.selectOptions(screen.getByLabelText('Sıradaki tur'), 'Tarih')
+      await userEvent.click(screen.getByRole('button', { name: 'Tekrar oyna' }))
+      expect(connection.invoke).toHaveBeenLastCalledWith('PlayAgain', 'pack-2')
+
+      // Sunucu odayı lobiye döndürür: aynı oyuncular, yeni paket, "Başlat" yeniden.
+      connection.emit('LobbyUpdated', { ...playing, phase: 'lobby', packTitle: 'Tarih' })
+      expect(await screen.findByRole('button', { name: 'Başlat' })).toBeEnabled()
+      expect(screen.getByText('Tarih')).toBeInTheDocument()
+    })
+
+    it('host aynı paketle tekrar oynayabilir', async () => {
+      vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(jsonResponse([])))
+      saveSession({ role: 'host', code, token: 'host-token' })
+      renderApp(`/oda/${code}/host`)
+      await screen.findByText('Sıradaki aşama bekleniyor…')
+      connection.emit('ScoreboardShown', board(true))
+
+      await userEvent.click(screen.getByRole('button', { name: 'Tekrar oyna' }))
+
+      expect(connection.invoke).toHaveBeenLastCalledWith('PlayAgain', null)
+    })
+
+    it('oyuncu kendi sırasını ve yükselişini görür; yeni turda lobiye sıfır puanla döner', async () => {
+      saveSession({ role: 'player', code, token: 'player-token', playerId: 'p-2', nickname: 'Can' })
+      renderApp(`/oda/${code}`)
+      await screen.findByText('Sıradaki soru bekleniyor…')
+
+      connection.emit('ScoreboardShown', board(false))
+      expect(screen.getByText('2. sıradasın')).toBeInTheDocument()
+      expect(screen.getByText('▲ 2 sıra yükseldin!')).toBeInTheDocument()
+      expect(within(screen.getByRole('list', { name: 'İlk beş' })).getAllByRole('listitem')).toHaveLength(5)
+      expect(screen.getByText('900 puan')).toBeInTheDocument()
+
+      connection.emit('ScoreboardShown', board(true))
+      expect(screen.getByText('2. oldun')).toBeInTheDocument()
+      expect(within(screen.getByRole('list', { name: 'Podyum' })).getAllByRole('listitem')).toHaveLength(3)
+
+      connection.emit('LobbyUpdated', { ...playing, phase: 'lobby' })
+      expect(screen.getByRole('heading', { name: 'Host oyunu başlatana kadar bekle.' })).toBeInTheDocument()
+
+      connection.emit('LobbyUpdated', playing)
+      connection.emit('QuestionStarted', question())
+      expect(screen.getByText('0 puan')).toBeInTheDocument()
     })
   })
 })

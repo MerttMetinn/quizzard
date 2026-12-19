@@ -73,6 +73,9 @@ public sealed class GameHub(RoomStore rooms, GameEngine game) : Hub<IGameClient>
 
     public Task StartGame() => game.StartAsync(RequireHost().Code);
 
+    /// <summary>Host, oyun bitince: aynı oyuncularla lobiye dön; <paramref name="packId"/> verilirse yeni paketle.</summary>
+    public Task PlayAgain(Guid? packId) => game.PlayAgainAsync(RequireHost().Code, packId);
+
     /// <summary>Host: bir sonraki aşamaya geç (cevabı göster, skorlar, sonraki soru, podyum).</summary>
     public Task NextStep() => game.NextAsync(RequireHost().Code);
 
