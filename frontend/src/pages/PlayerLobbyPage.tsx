@@ -3,18 +3,40 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { PlayerLayout } from '../components/PlayerLayout'
 import { buttonClass } from '../components/ui/buttonClass'
 import { clearSession, loadSession } from '../realtime/roomSession'
-import { useLobby } from '../realtime/useLobby'
+import { useRoom, type GameView } from '../realtime/useRoom'
+import { useSound } from '../sound/useSound'
+import { PlayerGame } from './PlayerGame'
 
-/** Telefonda lobi: kim geldi, host başlatana kadar bekle. */
+/** Telefonda lobi (kim geldi, host başlatana kadar bekle) ve oyun başlayınca cevap ekranı. */
 export function PlayerLobbyPage() {
   const { code = '' } = useParams()
   const navigate = useNavigate()
   const [playerSession] = useState(() => loadSession(code, 'player'))
 
-  const { lobby, status, error } = useLobby(playerSession, {
+  const [score, setScore] = useState(0)
+  const { play } = useSound()
+
+  function handleGameEvent(view: GameView) {
+    if (!playerSession) return
+    if (view.phase === 'reveal') {
+      const mine = view.reveal.results.find((r) => r.playerId === playerSession.playerId)
+      if (mine) setScore(mine.score)
+      play(mine?.correct ? 'dogru' : 'yanlis')
+    } else if (view.phase === 'scoreboard') {
+      const mine = view.scoreboard.standings.find((s) => s.playerId === playerSession.playerId)
+      if (mine) setScore(mine.score)
+      if (view.scoreboard.isFinal) play('tur-sonu')
+    }
+  }
+
+  const { lobby, game, status, error, answer } = useRoom(playerSession, {
+    onGameEvent: handleGameEvent,
     onKicked: () => {
       clearSession(code, 'player')
-      void navigate(`/katil/${code}`, { replace: true, state: { notice: 'Host seni lobiden çıkardı.' } })
+      void navigate(`/katil/${code}`, {
+        replace: true,
+        state: { notice: 'Host seni lobiden çıkardı.' },
+      })
     },
   })
 
@@ -22,7 +44,20 @@ export function PlayerLobbyPage() {
     return <Navigate to={`/katil/${code}`} replace />
   }
 
-  const started = lobby !== null && lobby.phase !== 'lobby'
+  if (status !== 'error' && lobby && lobby.phase !== 'lobby') {
+    return (
+      <PlayerGame
+        game={game}
+        playerId={playerSession.playerId}
+        nickname={playerSession.nickname}
+        score={score}
+        onAnswer={async (questionIndex, choiceIndex) => {
+          play('secim')
+          await answer(questionIndex, choiceIndex)
+        }}
+      />
+    )
+  }
 
   return (
     <PlayerLayout
@@ -34,11 +69,7 @@ export function PlayerLobbyPage() {
             <span>Oda {playerSession.code}</span>
           </div>
           <h1 className="soru__metin" aria-live="polite">
-            {status === 'error'
-              ? 'Lobiye bağlanılamadı.'
-              : started
-                ? 'Oyun başladı!'
-                : 'Host oyunu başlatana kadar bekle.'}
+            {status === 'error' ? 'Lobiye bağlanılamadı.' : 'Host oyunu başlatana kadar bekle.'}
           </h1>
         </>
       }

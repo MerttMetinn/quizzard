@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 export type PlateState = 'idle' | 'selected' | 'correct' | 'wrong' | 'dimmed'
 
 interface ChoicePlatesProps {
@@ -7,6 +9,8 @@ interface ChoicePlatesProps {
   onSelect?: (index: number) => void
   className?: string
   label?: string
+  /** Şıkkın sağına eklenen bilgi (ör. cevap gösteriminde kaç kişinin seçtiği). */
+  detailOf?: (index: number) => ReactNode
 }
 
 const letters = ['A', 'B', 'C', 'D', 'E', 'F']
@@ -23,7 +27,7 @@ const stateClass: Record<PlateState, string> = {
  * Cevap şıkları: perdeye bastırılan deri tasvirler. Harfli "göz", TV'deki şıkla
  * telefondaki butonu birbirine bağlar; renk tek başına anlam taşımaz.
  */
-export function ChoicePlates({ choices, stateOf, disabled, onSelect, className, label }: ChoicePlatesProps) {
+export function ChoicePlates({ choices, stateOf, disabled, onSelect, className, label, detailOf }: ChoicePlatesProps) {
   return (
     <ul className={['tasvirler', className].filter(Boolean).join(' ')} aria-label={label}>
       {choices.map((choice, index) => {
@@ -41,6 +45,7 @@ export function ChoicePlates({ choices, stateOf, disabled, onSelect, className, 
                 {letters[index]}
               </span>
               <span>{choice}</span>
+              {detailOf && <span className="tasvir__ek">{detailOf(index)}</span>}
             </button>
           </li>
         )
