@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
 using Quizzard.Api.Data;
+using Quizzard.Api.Game;
 using Quizzard.Api.Packs;
 using Quizzard.Api.Questions;
 using Quizzard.Api.Realtime;
@@ -22,6 +23,9 @@ builder.Services.AddQuizzardDatabase();
 builder.Services.AddQuizzardRedis();
 builder.Services.AddScoped<IQuestionBank, EfQuestionBank>();
 builder.Services.AddSingleton<RoomStore>();
+builder.Services.AddSingleton<GameStore>();
+// Singleton: sorunun zamanlayıcıları uygulama boyunca yaşar.
+builder.Services.AddSingleton<GameEngine>();
 // SignalR + Redis backplane: backplane, uygulamanın zaten kullandığı Redis bağlantısını paylaşır.
 builder.Services.AddSignalR().AddStackExchangeRedis();
 builder.Services.AddOptions<RedisOptions>()

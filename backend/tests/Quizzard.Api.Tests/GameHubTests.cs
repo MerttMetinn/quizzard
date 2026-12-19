@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
+using Quizzard.Api.Game;
 using Quizzard.Api.Questions;
 using Quizzard.Api.Rooms;
 
@@ -14,10 +14,11 @@ namespace Quizzard.Api.Tests;
 /// </summary>
 public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
 {
-    private static readonly TimeSpan EventTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan EventTimeout = HubTestKit.EventTimeout;
 
-    private readonly HttpClient _client = factory.CreateClient();
-    private readonly List<HubConnection> _connections = [];
+    private readonly HubTestKit _kit = new(factory);
+
+    private HttpClient Client => _kit.Client;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -131,7 +132,7 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
     }
 
     [Fact]
-    public async Task StartGame_NotifiesEveryoneAndClosesTheRoomToNewPlayers()
+    public async Task StartGame_SendsFirstQuestionToEveryoneAndClosesTheRoom()
     {
         var room = await CreateRoomAsync();
         var host = await ConnectAsync();
@@ -140,79 +141,28 @@ public sealed class GameHubTests(QuizzardApiFactory factory) : IAsyncDisposable
         var playerConnection = await ConnectAsync();
         await playerConnection.InvokeAsync<LobbyState>("JoinRoom", room.Code, player.PlayerToken, Ct);
 
-        var hostStarted = NextEvent(host, nameof(IGameClient.GameStarted));
-        var playerStarted = NextEvent(playerConnection, nameof(IGameClient.GameStarted));
+        var hostStarted = NextEvent<QuestionView>(host, nameof(IGameClient.QuestionStarted));
+        var playerStarted = NextEvent<QuestionView>(playerConnection, nameof(IGameClient.QuestionStarted));
         await host.InvokeAsync("StartGame", Ct);
 
         await Task.WhenAll(hostStarted, playerStarted).WaitAsync(EventTimeout, Ct);
-        var late = await _client.PostAsJsonAsync($"/api/rooms/{room.Code}/players", new JoinRoomRequest("Geç"), Ct);
+        var late = await Client.PostAsJsonAsync($"/api/rooms/{room.Code}/players", new JoinRoomRequest("Geç"), Ct);
         Assert.Equal(HttpStatusCode.Conflict, late.StatusCode);
 
         var again = await Assert.ThrowsAsync<HubException>(() => host.InvokeAsync("StartGame", Ct));
         Assert.Contains("zaten başladı", again.Message);
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        foreach (var connection in _connections)
-        {
-            await connection.DisposeAsync();
-        }
-    }
+    public ValueTask DisposeAsync() => _kit.DisposeAsync();
 
-    private async Task<HubConnection> ConnectAsync()
-    {
-        var connection = new HubConnectionBuilder()
-            .WithUrl(new Uri(factory.Server.BaseAddress, GameHub.Path), options =>
-            {
-                options.Transports = HttpTransportType.LongPolling;
-                options.HttpMessageHandlerFactory = _ => factory.Server.CreateHandler();
-            })
-            .Build();
-        _connections.Add(connection);
-        await connection.StartAsync(Ct);
-        return connection;
-    }
+    private Task<HubConnection> ConnectAsync() => _kit.ConnectAsync();
 
-    /// <summary>
-    /// Olayı beklemeye eylemden ÖNCE başlanmalı; yoksa erken gelen mesaj kaçabilir. <paramref name="match"/>
-    /// verilirse ona uyan ilk mesaj beklenir: daha önceki bir eylemin yayını geç gelirse karışmasın.
-    /// </summary>
-    private static Task<T> NextEvent<T>(HubConnection connection, string name, Func<T, bool>? match = null)
-    {
-        var received = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
-        IDisposable? subscription = null;
-        subscription = connection.On<T>(name, value =>
-        {
-            if (match is not null && !match(value))
-            {
-                return;
-            }
+    private static Task<T> NextEvent<T>(HubConnection connection, string name, Func<T, bool>? match = null) =>
+        HubTestKit.NextEvent(connection, name, match);
 
-            received.TrySetResult(value);
-            subscription?.Dispose();
-        });
-        return received.Task;
-    }
+    private static Task NextEvent(HubConnection connection, string name) => HubTestKit.NextEvent(connection, name);
 
-    private static Task NextEvent(HubConnection connection, string name)
-    {
-        var received = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        connection.On(name, () => received.TrySetResult());
-        return received.Task;
-    }
+    private Task<CreateRoomResponse> CreateRoomAsync() => _kit.CreateRoomAsync(QuestionSeed.MixedPackId);
 
-    private async Task<CreateRoomResponse> CreateRoomAsync()
-    {
-        var response = await _client.PostAsJsonAsync("/api/rooms", new CreateRoomRequest(QuestionSeed.MixedPackId), Ct);
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<CreateRoomResponse>(Ct))!;
-    }
-
-    private async Task<JoinRoomResponse> JoinRestAsync(string code, string nickname)
-    {
-        var response = await _client.PostAsJsonAsync($"/api/rooms/{code}/players", new JoinRoomRequest(nickname), Ct);
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<JoinRoomResponse>(Ct))!;
-    }
+    private Task<JoinRoomResponse> JoinRestAsync(string code, string nickname) => _kit.JoinRestAsync(code, nickname);
 }

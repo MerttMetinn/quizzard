@@ -23,7 +23,7 @@ export interface LobbyPlayer {
 export interface LobbyState {
   code: string
   packTitle: string
-  /** "lobby" ya da "playing". */
+  /** "lobby", "question", "reveal", "scoreboard" ya da "podium" (backend: Game/GameStore.cs, GamePhase). */
   phase: string
   maxPlayers: number
   players: LobbyPlayer[]
