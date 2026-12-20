@@ -12,7 +12,7 @@
 
   <ItemGroup Label="Realtime">
     <!-- 2.x'te kalıyoruz: SignalR'ın Redis backplane paketi (Microsoft.AspNetCore.SignalR.StackExchangeRedis 10.x) 2.x'e bağlı. -->
-    <PackageVersion Include="StackExchange.Redis" Version="2.13.23" />
+    <PackageVersion Include="StackExchange.Redis" Version="2.13.26" />
     <!-- SignalR backplane: birden fazla API instance'ı mesajları Redis pub/sub üzerinden paylaşır (ADR 0003). -->
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.0.16" />
   </ItemGroup>
