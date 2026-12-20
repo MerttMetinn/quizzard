@@ -43,6 +43,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Quizzard: "Host=db;Port=5432;Database=quizzard;Username=quizzard;Password=quizzard"
       ConnectionStrings__Redis: "redis:6379"
+      # Soru süresi (varsayılan 20 sn). Uçtan uca testler kısaltır: QUIZZARD_QUESTION_DURATION=00:00:06
+      Game__QuestionDuration: "${QUIZZARD_QUESTION_DURATION:-00:00:20}"
     ports:
       - "5080:8080"
     depends_on:

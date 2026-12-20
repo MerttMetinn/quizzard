@@ -29,6 +29,7 @@ backend/                 .NET 10 (LTS) çözümü — Quizzard.slnx
   Directory.Build.props  Ortak derleme ayarları (uyarılar hata sayılır)
   Directory.Packages.props  Merkezi paket sürümleri — sürümler SADECE burada
 frontend/                React 19 + Vite + TypeScript, Vitest, oxlint
+e2e/                     Playwright uçtan uca testleri (çalışan sisteme karşı; host + oyuncular)
 docker-compose.yml       db (Postgres) + redis + api + web (nginx)
 .github/workflows/ci.yml Build, test, lint, compose smoke test
 docs/                    Yol haritası, ADR'ler (docs/adr/)
@@ -55,6 +56,11 @@ npm run lint && npm run typecheck && npm run build
 
 # Tüm sistem
 docker compose up --build           # web: :8080, api: :5080, db: :5432, redis: :6379
+
+# Uçtan uca (e2e/) — önce sistem ayakta olmalı; kısa soru süresi için:
+#   QUIZZARD_QUESTION_DURATION=00:00:06 docker compose up --build -d --wait
+cd e2e && npm ci && npx playwright install chromium
+npm test                            # E2E_BASE_URL=http://localhost:5173 ile Vite'a karşı da koşar
 docker compose up db redis          # sadece Postgres + Redis (yerel geliştirme için)
 ```
 

@@ -30,3 +30,7 @@
 .impeccable/questions/
 .impeccable/review/
 .impeccable/build/
+
+# Playwright (e2e/)
+e2e/test-results/
+e2e/playwright-report/

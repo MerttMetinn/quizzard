@@ -82,9 +82,12 @@ jobs:
       - run: npm run build
 
   docker:
-    name: Docker imajları + smoke test
+    name: Docker imajları + smoke + uçtan uca test
     runs-on: ubuntu-latest
     needs: [backend, frontend]
+    env:
+      # Uçtan uca testte oyuncuların cevaplamadığı soru beklenir; süre kısa olsun (docker-compose.yml).
+      QUIZZARD_QUESTION_DURATION: "00:00:06"
     steps:
       - uses: actions/checkout@v7
 
@@ -103,6 +106,32 @@ jobs:
           # Web (nginx) üzerinden API proxy çalışıyor mu?
           curl -fsS http://localhost:8080/api/questions/random
           curl -fsS http://localhost:8080/ | grep -q "<title>Quizzard</title>"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Playwright kurulumu
+        working-directory: e2e
+        run: |
+          npm ci
+          npm run typecheck
+          npx playwright install --with-deps chromium
+
+      - name: Uçtan uca test (host + 3 oyuncu)
+        working-directory: e2e
+        run: npm test
+
+      - name: Playwright raporu ve izleri (trace/video)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
 
       - name: Hata olursa logları göster
         if: failure()

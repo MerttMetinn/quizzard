@@ -24,6 +24,10 @@ builder.Services.AddQuizzardRedis();
 builder.Services.AddScoped<IQuestionBank, EfQuestionBank>();
 builder.Services.AddSingleton<RoomStore>();
 builder.Services.AddSingleton<GameStore>();
+builder.Services.AddOptions<GameOptions>()
+    .BindConfiguration(GameOptions.Section)
+    .Validate(o => o.QuestionDuration > TimeSpan.Zero, "Game:QuestionDuration sıfırdan büyük olmalı.")
+    .ValidateOnStart();
 // Singleton: sorunun zamanlayıcıları uygulama boyunca yaşar.
 builder.Services.AddSingleton<GameEngine>();
 // SignalR + Redis backplane: backplane, uygulamanın zaten kullandığı Redis bağlantısını paylaşır.
